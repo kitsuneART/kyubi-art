@@ -1,0 +1,113 @@
+{
+ "pub/live": {
+  "at": 1765900800000,
+  "items": [
+   {
+    "cat": "3d",
+    "da": "مجسم مطبوع بالأبعاد الثلاثية بخيط أحمر.",
+    "de": "3D-printed in red filament.",
+    "id": "hoodie",
+    "imgs": [
+     "img/hoodie.jpg"
+    ],
+    "isNew": true,
+    "na": "سترة هودي حمراء",
+    "ne": "Red Hoodie Jacket",
+    "ord": 1,
+    "price": "",
+    "show": true
+   }
+  ],
+  "site": {
+   "cur": "$",
+   "email": "",
+   "ig": "kyubi_art_mb",
+   "logo": "img/logo.png",
+   "wa": "972544301692"
+  },
+  "v": 2
+ },
+ "draft/state": {
+  "at": 1765900800000,
+  "items": [
+   {
+    "cat": "3d",
+    "da": "مجسم مطبوع بالأبعاد الثلاثية بخيط أحمر.",
+    "de": "3D-printed in red filament.",
+    "id": "hoodie",
+    "imgs": [
+     "img/hoodie.jpg"
+    ],
+    "isNew": true,
+    "na": "سترة هودي حمراء",
+    "ne": "Red Hoodie Jacket",
+    "ord": 1,
+    "price": "",
+    "show": true
+   }
+  ],
+  "site": {
+   "cur": "$",
+   "email": "",
+   "ig": "kyubi_art_mb",
+   "logo": "img/logo.png",
+   "wa": "972544301692"
+  }
+ },
+ "versions/v1": {
+  "at": 1765814400000,
+  "items": [
+   {
+    "cat": "3d",
+    "da": "مجسم مطبوع بالأبعاد الثلاثية بخيط أحمر.",
+    "de": "3D-printed in red filament.",
+    "id": "hoodie",
+    "imgs": [
+     "img/hoodie.jpg"
+    ],
+    "isNew": true,
+    "na": "سترة هودي حمراء",
+    "ne": "Red Hoodie Jacket",
+    "ord": 1,
+    "price": "",
+    "show": true
+   }
+  ],
+  "site": {
+   "cur": "$",
+   "email": "",
+   "ig": "",
+   "logo": "img/logo.png",
+   "wa": ""
+  },
+  "v": 1
+ },
+ "versions/v2": {
+  "at": 1765900800000,
+  "items": [
+   {
+    "cat": "3d",
+    "da": "مجسم مطبوع بالأبعاد الثلاثية بخيط أحمر.",
+    "de": "3D-printed in red filament.",
+    "id": "hoodie",
+    "imgs": [
+     "img/hoodie.jpg"
+    ],
+    "isNew": true,
+    "na": "سترة هودي حمراء",
+    "ne": "Red Hoodie Jacket",
+    "ord": 1,
+    "price": "",
+    "show": true
+   }
+  ],
+  "site": {
+   "cur": "$",
+   "email": "",
+   "ig": "kyubi_art_mb",
+   "logo": "img/logo.png",
+   "wa": "972544301692"
+  },
+  "v": 2
+ }
+}

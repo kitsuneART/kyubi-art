@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>KYUBI ART</title>
+<meta name="description" content="KYUBI ART by Mahmoud Badarneh: 3D printing, art and custom designs.">
+<meta name="claude:search" content="موقع علامة KYUBI ART لتصميم وطباعة المجسمات ثلاثية الأبعاد، بأسلوب ياباني غامض بالأسود والأحمر. فيه معرض منتجات، منتجات جديدة، طلبات تصميم مخصص، وتواصل عبر واتساب وإنستغرام بالعربية والإنجليزية. A 3D printing portfolio and shop, similar to a Japanese tattoo-inspired brand site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;500;700;900&family=Cinzel:wght@500;800&family=Cormorant+Garamond:wght@500;600&family=Reem+Kufi:wght@500;700&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap nav">
+<a href="#top" class="brand" id="hb"><i></i><span>KYUBI ART</span></a>
+<nav><a href="#new" data-t="nNew"></a><a href="#gallery" data-t="nGal"></a><a href="#custom" data-t="nCus"></a><a href="#about" data-t="nAbout"></a><a href="#contact" data-t="nCon"></a></nav>
+<button class="btn lang" id="sb" aria-label="search">⌕</button><button class="btn lang" id="pb" aria-label="profile">👤</button><button class="btn lang mb" id="mb" aria-label="menu">☰</button><button class="btn lang" id="lang">EN</button>
+</div></header>
+
+<div id="site"><div class="hero" id="top"><div class="par" id="p1"></div><div class="par" id="p2"></div><div id="petals"></div><div class="kj">九尾</div><div class="wrap">
+<div id="herologo"><h1 class="logo">KYUBI <span>ART</span></h1></div>
+<div class="sub">3D PRINT · DESIGN · CRAFT</div>
+<p data-t="heroP"></p>
+<div class="cta"><a class="btn r" href="#gallery" data-t="viewG"></a><a class="btn" href="#custom" data-t="orderC"></a></div><div class="soc" id="hsoc"></div>
+</div></div>
+
+<section id="new"><div class="wrap"><h2 data-t="nNew"></h2><p class="lead" data-t="newP"></p><div class="grid" id="newGrid"></div><div style="margin-top:36px;text-align:center"><a class="btn" href="#gallery" data-t="viewAll"></a></div></div></section>
+<section id="cats"><div class="wrap"><h2 data-t="nCats"></h2><div class="grid" id="catTiles" style="margin-top:26px"></div></div></section>
+
+
+<div class="wv"></div><section id="about"><div class="wrap about"><div><h2 data-t="nAbout"></h2><p data-t="aboutP1"></p><p data-t="aboutP2"></p><p class="en" style="color:var(--red);letter-spacing:.2em">— Mahmoud Badarneh</p></div>
+<div class="seal"><div>KYUBI<br>ART<small>MAHMOUD BADARNEH</small></div></div></div></section>
+<section id="custom"><div class="wrap"><h2 data-t="nCus"></h2><p class="lead" data-t="cusP"></p>
+<div class="steps"><div class="step"><b>01</b><span data-t="s1"></span></div><div class="step"><b>02</b><span data-t="s2"></span></div><div class="step"><b>03</b><span data-t="s3"></span></div><div class="step"><b>04</b><span data-t="s4"></span></div></div>
+<form id="cf"><div class="two"><div><label data-t="fName"></label><input id="cn" required></div><div><label data-t="fSize"></label><input id="cs"></div></div>
+<label data-t="fIdea"></label><textarea id="ci" rows="4" required></textarea>
+<button class="btn r" type="submit" data-t="send"></button> <span class="note" data-t="viaWa"></span></form></div></section>
+
+<div id="csx"></div>
+<section id="contact"><div class="wrap"><h2 data-t="nCon"></h2><p class="lead" data-t="conP"></p>
+<div class="contact"><a class="btn r" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="ig" target="_blank" rel="noopener">Instagram</a><a class="btn" id="ml">Email</a></div><p style="margin-top:16px"><a id="wanum" target="_blank" rel="noopener" style="font:600 22px Cinzel;letter-spacing:.12em"></a></p><form id="mf" style="margin-top:26px;max-width:560px"><label data-t="fName"></label><input id="mn" required><label>Email</label><input id="me" type="email" required><label data-t="fMsg"></label><textarea id="mm" rows="4" required></textarea><button class="btn r" type="submit" data-t="send"></button></form></div></section>
+
+</div><div id="prod"></div>
+<div id="sov"><div class="sbox"><button class="x" id="sx">×</button><input id="sq" autocomplete="off"><div id="sres"></div></div></div><button id="btt" aria-label="Back to top">↑</button><div id="toast"></div>
+<div id="pvbar"><span>Preview · معاينة (لم يُنشر)</span> <button class="btn sm" onclick="applyD()">حفظ كمسودة</button> <button class="btn r sm" onclick="publish()">Publish / نشر</button> <button class="btn sm" onclick="exitPv()">رجوع</button></div>
+<div class="wv"></div><footer><div class="wrap">© <span id="yr"></span> KYUBI ART · Mahmoud Badarneh <button id="adm" style="display:none">⚙</button><div id="fl" style="margin-top:8px"></div></div></footer>
+
+
+
+<div class="admin" id="admin"><div class="abox">
+<button class="x" id="ax">×</button><h2 class="en">KYUBI · Admin</h2><p class="note" id="st"></p>
+<div id="pubbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;position:sticky;top:0;background:var(--card);padding:8px 0;z-index:3;border-bottom:1px solid var(--line)"><b id="stl"></b><span class="note" id="sts" style="flex:1"></span><button class="btn sm" onclick="pvOn()">Preview</button><button class="btn r sm" id="pubBtn" onclick="publish()">Publish / نشر</button></div>
+<div class="tabs"><button class="btn sm r" data-tab="a">AI ✦</button><button class="btn sm" data-tab="i">Items</button><button class="btn sm" data-tab="t">Texts</button><button class="btn sm" data-tab="d">Design</button><button class="btn sm" data-tab="s">Contact &amp; Logo</button><button class="btn sm" data-tab="p">History</button><button class="btn sm" data-tab="g">Groups</button><button class="btn sm" data-tab="u">Users &amp; Reviews</button></div>
+<div class="tp on" id="tp-a"><p class="note">اكتب أمرك بالعربية. التغييرات تُحفظ كمسودة، تعاينها ثم تضغط «تطبيق ونشر».</p><div id="chat"></div>
+<textarea id="aq" rows="3" placeholder="مثال: أضف منتجاً جديداً اسمه ... سعره 50 وصنّفه طباعة ثلاثية الأبعاد"></textarea>
+<label>صور (اختياري)</label><input id="aim" type="file" accept="image/*" multiple><div class="pth" id="ath"></div>
+<button class="btn r sm" id="asend">إرسال</button><div id="pend"></div></div>
+<div class="tp" id="tp-i"><h3 id="ptitle">Add item</h3>
+<form id="pf"><input type="hidden" id="pid"><div class="two"><div><label>الاسم (عربي)</label><input id="pna"></div><div><label>Name (English)</label><input id="pne"></div>
+<div><label>الوصف (عربي)</label><textarea id="pda" rows="3"></textarea></div><div><label>Description (English)</label><textarea id="pde" rows="3"></textarea></div>
+<div><label>Category</label><select id="pcat"></select></div><div><label>Price (empty = ask)</label><input id="ppr"></div><div><label>Stock qty (empty = not tracked)</label><input id="pqty" inputmode="numeric"></div><div><label>Keywords (ar/en, comma)</label><input id="pkw"></div></div>
+<label>Images (tap a thumbnail to remove)</label><input id="pim" type="file" accept="image/*" multiple><div class="pth" id="pth"></div>
+<label><input type="checkbox" id="pnew" style="margin:0 6px">New</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">Latest</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">Pin to home</label><br><br>
+<button class="btn r sm" type="submit">Save item</button> <button class="btn sm" type="button" id="pcancel">Clear</button></form>
+<h3 style="margin-top:26px">Items</h3><div id="plist"></div></div>
+<div class="tp" id="tp-t"><p class="note">Edit any text on the site, in Arabic and English. Leave empty to keep the default (shown faded).</p><div id="txl"></div><button class="btn r sm" id="txSave">Save texts</button></div>
+<div class="tp" id="tp-d"><h3>Colors</h3><div class="two"><div><label>Accent (red)</label><input type="color" id="cA"></div><div><label>Background</label><input type="color" id="cB"></div><div><label>Text</label><input type="color" id="cT"></div><div><label>Cards</label><input type="color" id="cC"></div></div>
+<h3>Sections (uncheck to hide)</h3><div class="sec" id="secs"></div>
+<h3>Images</h3><label>Hero background</label><input id="hbg" type="file" accept="image/*"><label>About image</label><input id="aimg" type="file" accept="image/*">
+<button class="btn sm" id="imgDel">Remove both images</button><br><br><button class="btn r sm" id="dSave">Save design</button> <button class="btn sm" id="dReset">Reset colors</button></div>
+<div class="tp" id="tp-g"><p class="note">المجموعات (التصنيفات): عدّل الأسماء ورتّبها بالأسهم، ثم احفظ. تُنشر مع بقية التعديلات.</p><div id="gl"></div><div class="two"><div><label>مجموعة جديدة (عربي)</label><input id="gna"></div><div><label>New group (English)</label><input id="gne"></div></div><button class="btn sm" id="gadd">Add group</button> <button class="btn r sm" id="gsv">Save groups</button></div>
+<div class="tp" id="tp-u"><div id="ins"></div><p class="note">صلاحيات المستخدمين (من يستطيع التقييم أو التحرير) تُدار من قائمة المشاركة Share في Claude.</p></div>
+<div class="tp" id="tp-p"><p class="note">كل نشر يُحفظ كنسخة. الاستعادة تنشر النسخة المختارة فوراً وتستبدل المسودة الحالية.<br>Every publish is saved as a version. Restoring publishes that version immediately and replaces the current draft.</p><div id="hist"></div></div>
+<div class="tp" id="tp-s"><div class="two"><div><label>WhatsApp (9725XXXXXXXX)</label><input id="sWa" inputmode="numeric"></div><div><label>Instagram username</label><input id="sIg"></div>
+<div><label>Email</label><input id="sEm"></div><div><label>Currency</label><input id="sCur"></div><div><label>Low-stock threshold</label><input id="sLow" inputmode="numeric"></div></div>
+<label>Logo</label><input id="sLogo" type="file" accept="image/*"><button class="btn r sm" id="sSave">Save</button></div>
+</div></div>
+<script src="js/config.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/claude-shim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

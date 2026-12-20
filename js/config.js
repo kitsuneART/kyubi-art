@@ -9,6 +9,6 @@ window.KYUBI_CONFIG={
   // Supabase dashboard → Project Settings → API: "Project URL" and the "anon public" key.
   // The anon key is PUBLIC by design (security comes from the Row Level Security rules in backend/supabase-schema.sql).
   // NEVER put the "service_role" key (or any other secret) in this file or anywhere on the site.
-  supabaseUrl:'',
-  supabaseAnonKey:''
+  supabaseUrl:'https://taufxhssnagzjjfabqlo.supabase.co',
+  supabaseAnonKey:'sb_publishable_Y9V-RMpgNthSUntS8UZUJQ_lV2nnj_6'
 };

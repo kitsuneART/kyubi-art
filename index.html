@@ -2,6 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!-- Security (GitHub Pages cannot send HTTP headers, so the rules the page can carry itself are set here).
+     Content-Security-Policy: scripts only from this site (plus the exact loading-screen script, by its hash), data only
+     from this site and the Supabase project, no plugins, no frames, no <base> hijacking. If you change the Supabase
+     project in js/config.js, or edit the inline loading-screen script, update this line too (see SECURITY.md). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6CV1kNupJT95LYoRY/SHTjm/A7YYM24UIlhU+ABchks='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://taufxhssnagzjjfabqlo.supabase.co wss://taufxhssnagzjjfabqlo.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/kyubi-guard.js"></script>
 <title>KYUBI ART</title>
 <meta name="description" content="KYUBI ART by Mahmoud Badarneh: 3D printing, art and custom designs.">
 <meta name="claude:search" content="موقع علامة KYUBI ART لتصميم وطباعة المجسمات ثلاثية الأبعاد، بأسلوب ياباني غامض بالأسود والأحمر. فيه معرض منتجات، منتجات جديدة، طلبات تصميم مخصص، وتواصل عبر واتساب وإنستغرام بالعربية والإنجليزية. A 3D printing portfolio and shop, similar to a Japanese tattoo-inspired brand site.">
@@ -67,14 +74,14 @@ if(!still)requestAnimationFrame(f);else set();
 
 </div><div id="prod"></div>
 <div id="sov"><div class="sbox"><button class="x" id="sx">×</button><input id="sq" autocomplete="off"><div id="sres"></div></div></div><button id="btt" aria-label="Back to top">↑</button><div id="toast"></div>
-<div id="pvbar"><span>Preview · معاينة (لم يُنشر)</span> <button class="btn sm" onclick="applyD()">حفظ كمسودة</button> <button class="btn r sm" onclick="publish()">Publish / نشر</button> <button class="btn sm" onclick="exitPv()">رجوع</button></div>
+<div id="pvbar"><span>Preview · معاينة (لم يُنشر)</span> <button class="btn sm" data-on="applyD">حفظ كمسودة</button> <button class="btn r sm" data-on="publish">Publish / نشر</button> <button class="btn sm" data-on="exitPv">رجوع</button></div>
 <div class="wv"></div><footer><div class="wrap">© <span id="yr"></span> KYUBI ART · Mahmoud Badarneh <button id="adm" style="display:none">⚙</button><div id="fl" style="margin-top:8px"></div></div></footer>
 
 
 
 <div class="admin" id="admin"><div class="abox">
 <button class="x" id="ax">×</button><h2 class="en">KYUBI · Admin</h2><p class="note" id="st"></p>
-<div id="pubbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;position:sticky;top:0;background:var(--card);padding:8px 0;z-index:3;border-bottom:1px solid var(--line)"><b id="stl"></b><span class="note" id="sts" style="flex:1"></span><button class="btn sm" onclick="pvOn()">Preview</button><button class="btn r sm" id="pubBtn" onclick="publish()">Publish / نشر</button></div>
+<div id="pubbar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;position:sticky;top:0;background:var(--card);padding:8px 0;z-index:3;border-bottom:1px solid var(--line)"><b id="stl"></b><span class="note" id="sts" style="flex:1"></span><button class="btn sm" data-on="pvOn">Preview</button><button class="btn r sm" id="pubBtn" data-on="publish">Publish / نشر</button></div>
 <div class="tabs"><button class="btn sm r" data-tab="a">AI ✦</button><button class="btn sm" data-tab="i">Items</button><button class="btn sm" data-tab="t">Texts</button><button class="btn sm" data-tab="d">Design</button><button class="btn sm" data-tab="s">Contact &amp; Logo</button><button class="btn sm" data-tab="p">History</button><button class="btn sm" data-tab="g">Groups</button><button class="btn sm" data-tab="u">Users &amp; Reviews</button></div>
 <div class="tp on" id="tp-a"><p class="note">اكتب أمرك بالعربية. التغييرات تُحفظ كمسودة، تعاينها ثم تضغط «تطبيق ونشر».</p><div id="chat"></div>
 <textarea id="aq" rows="3" placeholder="مثال: أضف منتجاً جديداً اسمه ... سعره 50 وصنّفه طباعة ثلاثية الأبعاد"></textarea>
@@ -95,7 +102,7 @@ if(!still)requestAnimationFrame(f);else set();
 <button class="btn sm" id="imgDel">Remove both images</button><br><br><button class="btn r sm" id="dSave">Save design</button> <button class="btn sm" id="dReset">Reset colors</button></div>
 <div class="tp" id="tp-g"><p class="note">المجموعات (التصنيفات): عدّل الأسماء ورتّبها بالأسهم، ثم احفظ. تُنشر مع بقية التعديلات.</p><div id="gl"></div><div class="two"><div><label>مجموعة جديدة (عربي)</label><input id="gna"></div><div><label>New group (English)</label><input id="gne"></div></div><button class="btn sm" id="gadd">Add group</button> <button class="btn r sm" id="gsv">Save groups</button></div>
 <div class="tp" id="tp-u"><div id="ins"></div><p class="note">صلاحيات المستخدمين (من يستطيع التقييم أو التحرير) تُدار من قائمة المشاركة Share في Claude.</p></div>
-<div class="tp" id="tp-p"><p class="note">كل نشر يُحفظ كنسخة. الاستعادة تنشر النسخة المختارة فوراً وتستبدل المسودة الحالية.<br>Every publish is saved as a version. Restoring publishes that version immediately and replaces the current draft.</p><div id="hist"></div></div>
+<div class="tp" id="tp-p"><p class="note">نسخة احتياطية كاملة (المنشور، المسودة، كل النسخ، التقييمات والملفات الشخصية) في ملف واحد على جهازك. احتفظ بها في مكان آمن.<br>Full backup of all site data as one file.</p><button class="btn sm" type="button" id="bkp">⬇ Download backup (JSON)</button><br><br><p class="note">كل نشر يُحفظ كنسخة. الاستعادة تنشر النسخة المختارة فوراً وتستبدل المسودة الحالية.<br>Every publish is saved as a version. Restoring publishes that version immediately and replaces the current draft.</p><div id="hist"></div></div>
 <div class="tp" id="tp-s"><div class="two"><div><label>WhatsApp (9725XXXXXXXX)</label><input id="sWa" inputmode="numeric"></div><div><label>Instagram username</label><input id="sIg"></div>
 <div><label>Email</label><input id="sEm"></div><div><label>Currency</label><input id="sCur"></div><div><label>Low-stock threshold</label><input id="sLow" inputmode="numeric"></div></div>
 <label>Logo</label><input id="sLogo" type="file" accept="image/*"><button class="btn r sm" id="sSave">Save</button></div>

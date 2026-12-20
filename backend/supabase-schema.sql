@@ -5,6 +5,8 @@
 --   * a signed-in visitor reads and writes ONLY their own profile and their own reviews, never anyone else's
 --   * only users listed in table `admins` (the owner) edit the site, see drafts/versions and manage reviews
 --   * visitors can never add themselves to `admins`: that table has no API access at all (SQL editor only)
+--   * what a visitor writes is checked by the database itself (shape, sizes, ratings 1–5), not only by the browser
+--   * a visitor cannot rename themselves (no impersonating the owner or another visitor in reviews)
 
 -- ---------- tables ----------
 create table if not exists public.docs(
@@ -86,6 +88,43 @@ create policy own_update on public.docs for update to authenticated
 create policy own_delete on public.docs for delete to authenticated
   using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text));
 
+-- a visitor's two documents must have the shape the site writes: anything else is refused by the database
+-- (stops broken or hostile data from reaching other visitors' screens, and keeps documents small)
+create or replace function public.check_visitor_doc() returns trigger
+language plpgsql set search_path = public as
+$$ declare k text; v jsonb;
+begin
+  if public.is_admin() then return new; end if;
+  if jsonb_typeof(new.data) <> 'object' then raise exception 'invalid document'; end if;
+  if new.path like 'reviews/%' then
+    if exists(select 1 from jsonb_object_keys(new.data) x where x <> 'r') or jsonb_typeof(new.data->'r') is distinct from 'object'
+       or (select count(*) from jsonb_object_keys(new.data->'r')) > 300 then raise exception 'invalid reviews'; end if;
+    for k, v in select * from jsonb_each(new.data->'r') loop
+      if k !~ '^[A-Za-z0-9_.:-]{1,80}$' or jsonb_typeof(v) <> 'object'
+         or exists(select 1 from jsonb_object_keys(v) x where x not in ('s','t','at'))
+         or jsonb_typeof(v->'s') is distinct from 'number' or (v->>'s')::numeric not in (1,2,3,4,5)
+         or (v ? 't' and (jsonb_typeof(v->'t') <> 'string' or char_length(v->>'t') > 600))
+         or (v ? 'at' and jsonb_typeof(v->'at') <> 'number')
+      then raise exception 'invalid review'; end if;
+    end loop;
+  elsif new.path like 'profiles/%' then
+    if exists(select 1 from jsonb_object_keys(new.data) x where x not in ('nick','bio','favs','at'))
+       or (new.data ? 'nick' and (jsonb_typeof(new.data->'nick') <> 'string' or char_length(new.data->>'nick') > 40))
+       or (new.data ? 'bio' and (jsonb_typeof(new.data->'bio') <> 'string' or char_length(new.data->>'bio') > 300))
+       or (new.data ? 'at' and jsonb_typeof(new.data->'at') <> 'number')
+       or (new.data ? 'favs' and (jsonb_typeof(new.data->'favs') <> 'array' or jsonb_array_length(new.data->'favs') > 500
+           or exists(select 1 from jsonb_array_elements(new.data->'favs') f where jsonb_typeof(f) <> 'string' or char_length(f #>> '{}') > 80)))
+    then raise exception 'invalid profile'; end if;
+  end if;
+  return new;
+end $$;
+revoke all on function public.check_visitor_doc() from public, anon, authenticated;
+drop trigger if exists check_visitor_doc on public.docs;
+create trigger check_visitor_doc before insert or update on public.docs for each row execute function public.check_visitor_doc();
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+
+-- only the rights the site needs (Supabase grants everything to the API roles by default; RLS above still applies)
+revoke all on public.docs from anon, authenticated;
 grant select on public.docs to anon;
 grant select, insert, update, delete on public.docs to authenticated;
 
@@ -94,11 +133,9 @@ drop policy if exists member_read on public.members;
 drop policy if exists member_update on public.members;
 create policy member_read on public.members for select to authenticated
   using (id = auth.uid() or public.is_admin());
-create policy member_update on public.members for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+-- no update policy and no update right: the name comes from Google at sign-up and visitors cannot change it
 revoke all on public.members from anon, authenticated;
 grant select on public.members to authenticated;
-grant update (display_name, avatar_url) on public.members to authenticated;
 
 -- ---------- live updates (Realtime respects the rules above) ----------
 do $$ begin
@@ -108,14 +145,17 @@ do $$ begin
 end $$;
 
 -- ---------- images: public to view, only the owner uploads ----------
+-- raster images only (no SVG: an SVG can carry scripts), at most 8 MB each
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('images', 'images', true, 8388608, array['image/png','image/jpeg','image/webp','image/gif','image/svg+xml','image/avif'])
-on conflict (id) do update set public = true;
+values ('images', 'images', true, 8388608, array['image/png','image/jpeg','image/webp','image/gif','image/avif'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 drop policy if exists images_read on storage.objects;
 drop policy if exists images_admin_insert on storage.objects;
 drop policy if exists images_admin_update on storage.objects;
 drop policy if exists images_admin_delete on storage.objects;
-create policy images_read on storage.objects for select using (bucket_id = 'images');
+-- images open by their public link for everyone; listing the bucket's files is for the owner only
+drop policy if exists images_admin_read on storage.objects;
+create policy images_admin_read on storage.objects for select to authenticated using (bucket_id = 'images' and public.is_admin());
 create policy images_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_admin());
 create policy images_admin_update on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_admin());
 create policy images_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_admin());

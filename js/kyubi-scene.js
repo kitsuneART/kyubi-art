@@ -3,10 +3,13 @@
    rising from below, a breathing red glow behind the hero, a thin ensō ring that turns slowly, faint seigaiha waves,
    gentle parallax with the cursor and the scroll, and a red light under the cursor. A light 2D canvas on top adds embers.
    Motion is lighter on phones, it pauses in background tabs, and it honours prefers-reduced-motion plus an on-page toggle.
+   Once the page has loaded, the 3D wireframe terrain (js/kyubi-terrain.js, Three.js) takes over the backdrop and its
+   own embers; this shader stays as the fallback when that cannot run.
    It does not touch site data, products, the admin panel or sign-in. */
 (()=>{'use strict';
 if(window.__kyubi)return;window.__kyubi=1;
 const D=document,R=D.documentElement,PI=Math.PI,TAU=PI*2;
+const SRC=(D.currentScript&&D.currentScript.src)||new URL('js/kyubi-scene.js',location.href).href;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a),ease=(dt,r)=>1-Math.exp(-dt*r);
 const MQ=matchMedia('(prefers-reduced-motion: reduce)'),COARSE=matchMedia('(pointer: coarse)');
 const KEY='kyubi_motion',store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
@@ -21,7 +24,7 @@ const px=pc.getContext('2d');
 
 let W=0,H=0,DPR=1,SDPR=1,SDPR0=1,sq=1,amb=false,mobile=false,portrait=false,q=1;
 let reduced=false,running=false,raf=0,t=0,last=0,frames=0;
-let fade=0;
+let fade=0,terrain=null,retired=false;
 const st={ls:1,lsSet:1,mx:0,my:0,ml:0,ts:0,dim:1,prog:0};
 const ptr={x:-1e4,y:-1e4,on:false,at:-1e9,touch:false};
 const live=()=>ptr.on&&performance.now()-ptr.at<(ptr.touch?2500:4000);
@@ -88,7 +91,7 @@ function initGL(){
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const al=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
   ['RS','t','M','MS','ML','DIM','TS','FADE','PORT','DPR','SC','RC'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
-  sc.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;sx2=null;R.classList.remove('ks-gl');const n=sc.cloneNode();sc.replaceWith(n);sc=n;sizeScene(true)},false);
+  sc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(retired)return;gl=null;sx2=null;R.classList.remove('ks-gl');const n=sc.cloneNode();sc.replaceWith(n);sc=n;sizeScene(true)},false);
   R.classList.add('ks-gl');return true;
 }
 function renderGL(){
@@ -119,7 +122,7 @@ function radial(size,stops){const c=D.createElement('canvas');c.width=c.height=s
   stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,size,size);return c}
 function sprites(){SP.ember=radial(64,[[0,'rgba(255,240,222,1)'],[.16,red(1,.5)],[.42,red(.32)],[1,red(0)]]);SP.dust=radial(32,[[0,'rgba(255,245,240,.9)'],[1,'rgba(255,245,240,0)']])}
 function readRed(){const c=px;c.fillStyle='#c1121f';c.fillStyle=getComputedStyle(R).getPropertyValue('--red').trim()||'#c1121f';
-  const m=/^#([0-9a-f]{6})$/i.exec(c.fillStyle);if(!m)return;const n=parseInt(m[1],16),nr=[n>>16,n>>8&255,n&255];if(nr.join()!==RED.join()){RED=nr;sprites()}}
+  const m=/^#([0-9a-f]{6})$/i.exec(c.fillStyle);if(!m)return;const n=parseInt(m[1],16),nr=[n>>16,n>>8&255,n&255];if(nr.join()!==RED.join()){RED=nr;sprites();if(terrain)terrain.setRed(RED)}}
 new MutationObserver(readRed).observe(R,{attributes:true,attributeFilter:['style']});
 function mkP(fresh){const z=rnd(.25,1),e=Math.random()<.7;
   return{x:rnd(0,W),y:fresh?rnd(0,H):H+rnd(5,60),z,e,vx:rnd(-.12,.12),vy:-rnd(.15,.55)*(e?1:.45),r:e?rnd(.7,2.2):rnd(.5,1.3),ph:rnd(0,TAU),f:rnd(1.4,4)}}
@@ -172,9 +175,13 @@ function loop(now){
   if(el<target)return; // ~60fps on desktop in the hero, ~30fps on phones and behind content
   last=now;const dt=Math.min(el/1000,.06);t+=dt;frames++;
   const a=st.prog>.95;if(a!==amb){amb=a;sizeScene()}
-  update(dt);const t0=performance.now();renderScene();drawP();cost=cost*.95+(performance.now()-t0)*.05;
+  update(dt);const t0=performance.now();
+  if(terrain)terrain.render(dt,tstate());
+  if(!retired){renderScene();drawP()}
+  cost=cost*.95+(performance.now()-t0)*.05;
   // keep it smooth on weak devices: if frames arrive late (GPU or CPU struggling), lower the scene resolution step by step
   gap=gap*.92+el*.08;
+  if(terrain&&retired){if(frames%90===0&&gap>(target+2)*1.45&&terrain.lower())gap=target;return}
   if(frames%90===0&&fade>=1){if(gap>(target+2)*1.45&&sq>.5){sq=Math.max(.5,sq*.75);sizeScene()}
     if(cost>(mobile?12:9)&&q>.5){q=Math.max(.5,q-.25);syncP()}}
 }
@@ -184,7 +191,7 @@ function still(){ // reduced motion: the background, calm and still
   const y=scrollY,onPage=D.body.classList.contains('pp'),pr=onPage?1:clamp(y/heroH(),0,1);
   Object.assign(st,{prog:pr,dim:lerp(1,mobile?.16:.24,clamp((pr-.15)/.7,0,1)),mx:0,my:0,ml:0,ts:0});
   {const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(el)el.style.scale='';st.ls=st.lsSet=1}
-  t=0;fade=1;renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
+  t=0;fade=1;if(terrain)terrain.render(0,tstate());if(!retired)renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 let stillQ=false;const stillSoon=()=>{if(stillQ)return;stillQ=true;requestAnimationFrame(()=>{stillQ=false;if(reduced)still()})};
 
 function resize(){
@@ -192,8 +199,31 @@ function resize(){
   DPR=Math.min(devicePixelRatio||1,mobile?1:1.5)*(q<.8?.75:1);
   SDPR0=Math.min(devicePixelRatio||1,mobile?1.5:1.25);SDPR=0;
   pc.width=Math.round(W*DPR);pc.height=Math.round(H*DPR);sizeScene();
-  portrait=W/H<1.05||W<761;syncP();if(reduced)still();
+  portrait=W/H<1.05||W<761;syncP();if(terrain)terrain.resize(W,H,portrait);if(reduced)still();
 }
+
+/* ---------- 3D wireframe terrain: loaded after the page, replaces this shader when it runs ---------- */
+const tstate=()=>({mx:st.mx,my:st.my,prog:st.prog,dim:st.dim,ts:st.ts,fade:1,amb});
+function loadTerrain(){
+  if(!gl)return; // no WebGL here: keep the light fallback
+  import(new URL('kyubi-terrain.js',SRC).href).then(m=>{
+    let tr;try{tr=m.createTerrain({mobile,portrait,W,H,red:RED})}catch(e){console.warn('kyubi terrain:',e);return}
+    const c=tr.canvas;c.id='kterrain';c.setAttribute('aria-hidden','true');sc.after(c);
+    c.addEventListener('webglcontextlost',e=>{e.preventDefault();terrain=null;c.remove();if(retired)revive()},false);
+    terrain=tr;terrain.render(0,tstate());
+    requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('on')));
+    setTimeout(retire,1700);if(reduced)still();
+  }).catch(e=>console.warn('kyubi terrain:',e));
+}
+function retire(){ // the terrain is showing: stop the fallback shader and the 2D embers, free its GPU context
+  if(!terrain)return;retired=true;
+  try{const x=gl&&gl.getExtension('WEBGL_lose_context');gl=null;sc.remove();x&&x.loseContext()}catch(e){}
+  px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height);
+}
+function revive(){ // the terrain lost its context: bring back the light 2D backdrop
+  retired=false;sx2=null;const n=D.createElement('canvas');n.id='kscene';n.setAttribute('aria-hidden','true');D.body.prepend(n);sc=n;sizeScene(true);if(reduced)still();
+}
+const later=()=>('requestIdleCallback' in window)?requestIdleCallback(loadTerrain,{timeout:1500}):setTimeout(loadTerrain,400);
 
 /* ---------- reduce-motion toggle ---------- */
 const btn=D.createElement('button');btn.id='mot';btn.type='button';D.body.append(btn);
@@ -220,4 +250,5 @@ D.addEventListener('visibilitychange',()=>D.hidden?stop():start());
 sprites();readRed();initGL();resize();
 const saved=store.get();reduced=saved?saved==='reduce':MQ.matches;
 apply();showBtn();
+if(D.readyState==='complete')later();else addEventListener('load',later,{once:true});
 })();

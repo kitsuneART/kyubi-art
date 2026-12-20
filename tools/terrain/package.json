@@ -1,0 +1,12 @@
+{
+  "name": "kyubi-terrain",
+  "private": true,
+  "description": "Builds js/kyubi-terrain.js (the 3D wireframe background) from kyubi-terrain.src.js",
+  "scripts": {
+    "build": "esbuild kyubi-terrain.src.js --bundle --format=esm --minify --target=es2019 --legal-comments=eof --outfile=../../js/kyubi-terrain.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

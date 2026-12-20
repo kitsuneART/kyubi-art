@@ -18,6 +18,8 @@
 | `backend/supabase-schema.sql` | قاعدة البيانات وقواعد الحماية (RLS) على Supabase: كل زائر يصل إلى بياناته فقط، والمالك وحده يدير الموقع. جُرّبت على PostgreSQL محلية |
 | `backend/seed.sql` | نقل محتوى الموقع الحالي إلى Supabase (يُنفَّذ مرة واحدة بعد الـ schema) |
 | `SETUP-GOOGLE-SUPABASE.md` | خطوات Google Cloud وSupabase لتفعيل تسجيل الدخول |
+| `SECURITY.md` | تقرير المراجعة الأمنية، والحمايات المفعّلة، والإعدادات التي يجب ضبطها خارج الكود |
+| `js/kyubi-guard.js` | فرض HTTPS ومنع عرض الموقع داخل إطار موقع آخر (Clickjacking) |
 
 **التشغيل المحلي:** افتح `index.html` في المتصفح، أو شغّل `python3 -m http.server` داخل المجلد. في الوضع المحلي تُحفظ البيانات في متصفحك فقط (localStorage).
 

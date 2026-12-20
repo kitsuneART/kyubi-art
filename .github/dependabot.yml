@@ -1,0 +1,9 @@
+# Checks the build tools of the 3D background (three, esbuild) for security updates once a month
+# and opens a pull request when one is needed. Nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /tools/terrain
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3

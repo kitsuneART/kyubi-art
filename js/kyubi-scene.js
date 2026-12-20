@@ -240,6 +240,11 @@ btn.onclick=()=>{reduced=!reduced;store.set(reduced?'reduce':'full');apply()};
 MQ.addEventListener&&MQ.addEventListener('change',()=>{if(!store.get()){reduced=MQ.matches;apply()}});
 const showBtn=()=>btn.classList.toggle('on',!mobile||scrollY>H*.7); // phones: keep the hero clear, show after scrolling
 
+/* ---------- header: lighter, more transparent glass as the page scrolls (0 at the top, 1 after ~260px) ---------- */
+let hq=false;const hdr=D.querySelector('header');
+const hglass=()=>{hq=false;if(hdr)hdr.style.setProperty('--hp',clamp(scrollY/260,0,1).toFixed(3))};
+addEventListener('scroll',()=>{if(!hq){hq=true;requestAnimationFrame(hglass)}},{passive:true});hglass();
+
 /* ---------- input ---------- */
 const pt=e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.at=performance.now();ptr.on=true;ptr.touch=e.pointerType!=='mouse'};
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pressure>0)pt(e)},{passive:true});

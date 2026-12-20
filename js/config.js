@@ -4,5 +4,11 @@ window.KYUBI_CONFIG={
   // false = everyone is a plain visitor (use this once a real auth service is connected)
   localAdmin:false,
   // URL of YOUR server endpoint that proxies the Anthropic Messages API (see README). Empty = AI assistant disabled.
-  aiEndpoint:''
+  aiEndpoint:'',
+  // Supabase (accounts with Google + shared database). Leave both empty to keep the local mode.
+  // Supabase dashboard → Project Settings → API: "Project URL" and the "anon public" key.
+  // The anon key is PUBLIC by design (security comes from the Row Level Security rules in backend/supabase-schema.sql).
+  // NEVER put the "service_role" key (or any other secret) in this file or anywhere on the site.
+  supabaseUrl:'',
+  supabaseAnonKey:''
 };

@@ -1,7 +1,8 @@
 /* Standalone replacement for the Claude artifact runtime (window.claude).
    Provides the same interfaces the site uses: db, user, assets, sample.
-   LOCAL MODE: data lives in this browser's localStorage only. Replace with real services for production (see README). */
-(()=>{if(window.claude)return;
+   LOCAL MODE: data lives in this browser's localStorage only. When Supabase is configured in js/config.js,
+   js/kyubi-auth.js provides these services instead and this file only shares the AI helper (see README). */
+(()=>{
 const CFG=window.KYUBI_CONFIG||{},KEY='kyubi_local_db_v1',cp=o=>JSON.parse(JSON.stringify(o));
 let store=null;try{store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!store)store=cp(window.KYUBI_SEED||{});
@@ -23,5 +24,7 @@ async function sample(prompt,o){const tools=(o&&o.tools)||[],msgs=[{role:'user',
   if(j.stop_reason!='tool_use'||!calls.length)return{text:c.filter(b=>b.type=='text').map(b=>b.text).join('\n')};
   const res=[];for(const k of calls){const t=tools.find(x=>x.name==k.name);try{res.push({type:'tool_result',tool_use_id:k.id,content:String(await t.execute(k.input))})}catch(e){res.push({type:'tool_result',tool_use_id:k.id,content:'Error: '+e.message,is_error:true})}}
   msgs.push({role:'user',content:res})}return{text:''}}
+window.KYUBI_AI_SAMPLE=CFG.aiEndpoint?sample:null; // shared with js/kyubi-auth.js
+if(window.claude)return; // Supabase is configured: js/kyubi-auth.js already provides the services
 window.claude={use:async n=>({db,user,assets,sample:CFG.aiEndpoint?sample:null})[n]||null};
 })();

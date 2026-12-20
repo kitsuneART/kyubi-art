@@ -10,6 +10,32 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="kl" role="status" aria-label="Loading KYUBI ART"><div class="kl-st"><div class="kl-rays"></div><div class="kl-glow"></div><div class="kl-pt"></div><div class="kl-cord"></div><div class="kl-coin"><div class="kl-bail"></div><div class="kl-f kl-a"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div><div class="kl-f kl-b"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div></div></div><div class="kl-nm">KYUBI ART</div></div>
+<noscript><style>#kl{display:none}html.ld,html.ld body{overflow:auto}</style></noscript>
+<script>/* loading screen: spins up slowly, speeds up while the page loads, slows back down and settles on its face once the
+   main content is ready (DOM, fonts and the hero logo, or the full load event, whichever comes first), then fades out */
+(function(){var D=document,R=D.documentElement,L=D.getElementById('kl');if(!L)return;R.classList.add('ld');
+try{var C=L.querySelector('.kl-coin'),P=L.querySelector('.kl-pt'),i,h='',T=12;
+for(i=0;i<T;i++)h+='<div class="kl-e" style="transform:translateZ(calc(var(--c)*'+(-.033+.066*i/(T-1)).toFixed(4)+'))"></div>';C.insertAdjacentHTML('afterbegin',h);h='';
+for(i=0;i<22;i++){var a=Math.random()*6.283,r=22+Math.random()*24;h+='<i class="'+(i%5?'':'w')+'" style="--x:'+(50+Math.cos(a)*r).toFixed(1)+'%;--y:'+(52+Math.sin(a)*r*.8).toFixed(1)+'%;--s:'+(2+Math.random()*4).toFixed(1)+'px;--d:'+(2.2+Math.random()*2.6).toFixed(2)+'s;--w:-'+(Math.random()*4).toFixed(2)+'s"></i>'}P.innerHTML=h;
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;try{var m=localStorage.getItem('kyubi_motion');if(m)still=m==='reduce'}catch(e){}
+var AC=820,ready=false,ph=0,ang=0,v=40,goal=0,t0=performance.now(),last=t0,tr=0,done=false,ea=function(dt,k){return 1-Math.exp(-dt*k)};
+function set(){C.style.transform='rotateX('+(8*Math.sin(tr*.9)).toFixed(2)+'deg) rotateY('+ang.toFixed(2)+'deg)';var q=((ang%360)+360)%360;
+ L.style.setProperty('--sh',(-q)+'deg');L.style.setProperty('--sp',(100-((q+90)%180)/180*100).toFixed(1)+'%');L.style.setProperty('--v',Math.min(1,v/700).toFixed(3))}
+function out(){if(done)return;done=true;R.classList.remove('ld');L.classList.add('out');D.dispatchEvent(new Event('kyubi:ready'));setTimeout(function(){L.remove()},1000)}
+function f(now){var dt=Math.min(.1,(now-last)/1000),el=(now-t0)/1000;last=now;tr+=dt;
+ if(ph===0){v+=(40+660*Math.min(1,el/1.6)*Math.min(1,el/1.6)-v)*ea(dt,3);if(ready&&el>.7)ph=1}           // slow start, then faster and faster
+ else if(ph===1){goal=Math.ceil((ang+v*v/(2*AC)+40)/180)*180;ph=2}                                    // content ready: plan a smooth stop on a face
+ else if(ph===2){var d=goal-ang;v=Math.max(14,Math.min(v,Math.sqrt(2*AC*d)));if(d<=v*dt){ang=goal;v=0;set();out();return}}  // slow back down and settle
+ ang+=v*dt;set();requestAnimationFrame(f)}
+function ok(){if(ready)return;ready=true;if(still){C.style.transform='none';out()}}
+function check(){var w=[];if(D.fonts&&D.fonts.ready)w.push(D.fonts.ready);var g=D.querySelector('#herologo img');
+ if(g&&!g.complete)w.push(new Promise(function(r){g.addEventListener('load',r,{once:true});g.addEventListener('error',r,{once:true})}));
+ Promise.all(w).then(ok,ok)}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',check,{once:true});else check();
+addEventListener('load',ok,{once:true});
+if(!still)requestAnimationFrame(f);else set();
+}catch(e){R.classList.remove('ld');L.remove();D.dispatchEvent(new Event('kyubi:ready'))}})();</script>
 <header><div class="wrap nav">
 <a href="#top" class="brand" id="hb"><i></i><span>KYUBI ART</span></a>
 <nav><a href="#new" data-t="nNew"></a><a href="#gallery" data-t="nGal"></a><a href="#custom" data-t="nCus"></a><a href="#about" data-t="nAbout"></a><a href="#contact" data-t="nCon"></a></nav>

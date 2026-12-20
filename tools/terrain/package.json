@@ -6,7 +6,7 @@
     "build": "esbuild kyubi-terrain.src.js --bundle --format=esm --minify --target=es2019 --legal-comments=eof --outfile=../../js/kyubi-terrain.js"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "three": "0.187.0"
   }
 }

@@ -171,7 +171,8 @@ function sizeScene(force){ // scene resolution: device quality x adaptive qualit
   const r=SDPR0*sq*(amb?.6:1);if(!force&&Math.abs(r-SDPR)<.01&&sc.width)return;SDPR=r;sc.width=Math.round(W*SDPR);sc.height=Math.round(H*SDPR);
   if(sx2){sx2=null}}
 function loop(now){
-  raf=requestAnimationFrame(loop);const el=now-last,target=mobile||amb?31:15;
+  raf=requestAnimationFrame(loop);if(R.classList.contains('ld')){last=now;return} // loading screen on top: nothing to draw yet
+  const el=now-last,target=mobile||amb?31:15;
   if(el<target)return; // ~60fps on desktop in the hero, ~30fps on phones and behind content
   last=now;const dt=Math.min(el/1000,.06);t+=dt;frames++;
   const a=st.prog>.95;if(a!==amb){amb=a;sizeScene()}
@@ -223,7 +224,7 @@ function retire(){ // the terrain is showing: stop the fallback shader and the 2
 function revive(){ // the terrain lost its context: bring back the light 2D backdrop
   retired=false;sx2=null;const n=D.createElement('canvas');n.id='kscene';n.setAttribute('aria-hidden','true');D.body.prepend(n);sc=n;sizeScene(true);if(reduced)still();
 }
-const later=()=>('requestIdleCallback' in window)?requestIdleCallback(loadTerrain,{timeout:1500}):setTimeout(loadTerrain,400);
+const later=()=>R.classList.contains('ld')?D.addEventListener('kyubi:ready',later,{once:true}):('requestIdleCallback' in window)?requestIdleCallback(loadTerrain,{timeout:1500}):setTimeout(loadTerrain,400);
 
 /* ---------- reduce-motion toggle ---------- */
 const btn=D.createElement('button');btn.id='mot';btn.type='button';D.body.append(btn);

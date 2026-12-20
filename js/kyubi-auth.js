@@ -81,10 +81,13 @@ async function live(){
   }).subscribe();
 }
 async function getDoc(p){
-  const sb=await client();const{data,error}=await sb.from('docs').select('data').eq('path',p).maybeSingle();if(error)throw error;
-  // the published site is not in the database yet: show the exported content until the owner publishes
-  if(!data&&p==='pub/live'&&window.KYUBI_SEED&&window.KYUBI_SEED['pub/live'])return{data:window.KYUBI_SEED['pub/live']};
-  return data;
+  // the published site is not in the database yet (or the database cannot be reached): show the exported content
+  const fallback=p==='pub/live'&&window.KYUBI_SEED&&window.KYUBI_SEED['pub/live']?{data:window.KYUBI_SEED['pub/live']}:null;
+  try{
+    const sb=await client();const{data,error}=await sb.from('docs').select('data').eq('path',p).maybeSingle();
+    if(error)throw error;
+    return data||fallback;
+  }catch(e){if(fallback)return fallback;throw e}
 }
 async function getCol(c){
   const sb=await client();const{data,error}=await sb.from('docs').select('path,data').like('path',c+'/%');if(error)throw error;
@@ -105,7 +108,13 @@ const db={
       watchers.forEach(w=>w(p)); // update this page at once, without waiting for Realtime
     },
     async delete(){const sb=await client();const{error}=await sb.from('docs').delete().eq('path',p);if(error)throw error;watchers.forEach(w=>w(p))},
-    onSnapshot:(cb,err)=>watch(x=>x===p,async()=>snap(p,await getDoc(p)),cb,err)
+    onSnapshot:(cb,err)=>{
+      // the published site: if the database is slow to answer (it retries for several seconds when unreachable),
+      // show the exported content after a moment instead of an empty page, then switch as soon as it answers
+      let got=false;const seed=p==='pub/live'&&window.KYUBI_SEED&&window.KYUBI_SEED['pub/live'];
+      const t=seed&&setTimeout(()=>{if(!got)cb(snap(p,{data:seed}))},2500);
+      return watch(x=>x===p,async()=>snap(p,await getDoc(p)),v=>{got=true;clearTimeout(t);cb(v)},err);
+    }
   }),
   collection:c=>({onSnapshot:(cb,err)=>watch(x=>inCol(c,x),()=>getCol(c),cb,err)})
 };

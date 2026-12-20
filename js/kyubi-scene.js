@@ -11,6 +11,7 @@ const D=document,R=D.documentElement,PI=Math.PI,TAU=PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.random()*(b-a),ease=(dt,r)=>1-Math.exp(-dt*r);
 const IMG_W=1672,IMG_H=941,AR=IMG_W/IMG_H;
 const HEADP=[.53,.17]; // fox head in image coordinates (0..1)
+const MOON={x:947/IMG_W,y:-46/IMG_H,w:400/IMG_W,h:400/IMG_H}; // the moon layer (img/kyubi-moon.webp) in image coordinates
 const MQ=matchMedia('(prefers-reduced-motion: reduce)'),COARSE=matchMedia('(pointer: coarse)');
 const KEY='kyubi_motion',store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
 
@@ -25,8 +26,8 @@ const px=pc.getContext('2d');
 let W=0,H=0,DPR=1,SDPR=1,SDPR0=1,sq=1,amb=false,mobile=false,portrait=false,q=1;
 let reduced=false,running=false,raf=0,t=0,last=0,frames=0;
 let img=null,ready=false,fade=0;
-const rect={x:0,y:0,w:1,h:1},base0={x:0,y:0,w:1,h:1}; // where the artwork sits on screen (CSS px): base0 at rest, rect this frame
-const st={mx:0,my:0,ml:0,aw:0,yaw:0,pitch:0,ts:0,dim:1,prog:0,blink:0,nb:3,wake:0,nw:9};
+const rect={x:0,y:0,w:1,h:1},base0={x:0,y:0,w:1,h:1},mrect={x:0,y:0,w:1,h:1}; // where the artwork sits on screen (CSS px): base0 at rest, rect this frame
+const st={ls:1,lsSet:1,mx:0,my:0,ml:0,aw:0,yaw:0,pitch:0,ts:0,dim:1,prog:0,blink:0,nb:3,wake:0,nw:9};
 const ptr={x:-1e4,y:-1e4,on:false,at:-1e9,touch:false};
 const live=()=>ptr.on&&performance.now()-ptr.at<(ptr.touch?2500:4000);
 let sy=scrollY,sv=0;
@@ -38,7 +39,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D T;uniform vec2 RS;uniform vec4 IR;uniform float t;uniform vec2 M;uniform vec2 MS;uniform float ML;uniform float AW;
+uniform sampler2D T;uniform sampler2D TM;uniform vec4 MR;uniform vec2 RS;uniform vec4 IR;uniform float t;uniform vec2 M;uniform vec2 MS;uniform float ML;uniform float AW;
 uniform float DIM;uniform vec2 HD;uniform float TS;uniform float FADE;uniform float PORT;uniform float DPR;
 const float A=${AR.toFixed(4)};
 vec2 rot(vec2 u,vec2 c,float a){vec2 q=(u-c)*vec2(A,1.);float s=sin(a),k=cos(a);q=vec2(k*q.x-s*q.y,s*q.x+k*q.y);return c+q/vec2(A,1.);}
@@ -86,9 +87,12 @@ void main(){
   float he;float de=seg(u,vec2(.523,.159),vec2(.547,.168),he);
   c+=vec3(1.,.18,.08)*exp(-de*de/(.00002+.0001*AW))*(.18+.8*AW);
   c+=vec3(1.,.86,.55)*exp(-de*de/(.0000035*(.3+AW)))*AW*smoothstep(0.,.2,he)*smoothstep(1.,.8,he);
-  // moon halo
-  float md=length((u0-vec2(.686,.155))*vec2(A,1.));
-  c+=vec3(1.,.8,.84)*(.07+.035*sin(t*.7))*smoothstep(.42,.15,md)*smoothstep(.12,.17,md);
+  // the moon: a separate layer fixed on screen (no parallax, no scroll, no push-in); the fox passes in front of it
+  float fg=smoothstep(.36,.6,dot(c,vec3(.3,.59,.11)))*ell(u0,vec2(.53,.16),vec2(.13,.22),.4);
+  vec2 mu=(p-MR.xy)/MR.zw;
+  if(mu.x>0.&&mu.x<1.&&mu.y>0.&&mu.y<1.){vec4 mo=texture2D(TM,mu);c=mix(c,mo.rgb,mo.a*(1.-fg));}
+  float md=length((p-MR.xy-MR.zw*.5)/MR.zw)/.375;
+  c+=vec3(1.,.8,.84)*(.07+.035*sin(t*.7))*smoothstep(2.6,.95,md)*smoothstep(.78,1.06,md)*(1.-fg);
   // drifting fog: low mist + red haze around the tails
   float n1=fbm(vec2(su.x*2.6+t*.035,su.y*3.4-t*.01)),n2=fbm(vec2(su.x*4.-t*.05,su.y*2.5+t*.02)+5.);
   c=mix(c,vec3(.62,.5,.54),smoothstep(.58,1.,su.y)*n1*.42);
@@ -103,7 +107,7 @@ void main(){
   float a=FADE*edge;
   gl_FragColor=vec4(c*DIM*a,a);
 }`;
-let gl=null,prog=null,U={},tex=null;
+let gl=null,prog=null,U={},tex=null,mtex=null,moon=null;
 function initGL(){
   try{gl=sc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'low-power'})}catch(e){gl=null}
   if(!gl)return false;
@@ -114,7 +118,7 @@ function initGL(){
   gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const al=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-  ['T','RS','IR','t','M','MS','ML','AW','DIM','HD','TS','FADE','PORT','DPR'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  ['T','TM','MR','RS','IR','t','M','MS','ML','AW','DIM','HD','TS','FADE','PORT','DPR'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
   sc.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;ready=false;stop();sc.remove();R.classList.remove('ks-gl')},false);
   R.classList.add('ks-gl');return true;
 }
@@ -123,11 +127,15 @@ function upload(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+  mtex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mtex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,moon);gl.activeTexture(gl.TEXTURE0);
 }
 function renderGL(){
   if(!gl||!ready)return;
   gl.viewport(0,0,sc.width,sc.height);
-  gl.uniform1i(U.T,0);gl.uniform2f(U.RS,sc.width,sc.height);gl.uniform1f(U.DPR,SDPR);
+  gl.uniform1i(U.T,0);gl.uniform1i(U.TM,1);gl.uniform4f(U.MR,mrect.x,mrect.y,mrect.w,mrect.h);gl.uniform2f(U.RS,sc.width,sc.height);gl.uniform1f(U.DPR,SDPR);
   gl.uniform4f(U.IR,rect.x,rect.y,rect.w,rect.h);gl.uniform1f(U.t,t);
   gl.uniform2f(U.M,st.mx,st.my);gl.uniform2f(U.MS,ptr.x/W,ptr.y/H);gl.uniform1f(U.ML,st.ml);
   gl.uniform1f(U.AW,st.aw*(1-st.blink));gl.uniform1f(U.DIM,st.dim);gl.uniform2f(U.HD,st.yaw,st.pitch);
@@ -140,7 +148,8 @@ function render2D(){
   if(!ready)return;if(!sx2)sx2=sc.getContext('2d');if(!sx2)return;
   sx2.setTransform(SDPR,0,0,SDPR,0,0);sx2.clearRect(0,0,W,H);
   const b=1+.004*Math.sin(t*1.25);sx2.globalAlpha=fade*st.dim;
-  sx2.drawImage(img,rect.x-st.mx*8,rect.y-st.my*5+(1-b)*rect.h,rect.w,rect.h*b);sx2.globalAlpha=1;
+  sx2.drawImage(img,rect.x-st.mx*8,rect.y-st.my*5+(1-b)*rect.h,rect.w,rect.h*b);
+  sx2.drawImage(moon,mrect.x,mrect.y,mrect.w,mrect.h);sx2.globalAlpha=1; // moon stays fixed
 }
 const renderScene=()=>gl?renderGL():render2D();
 
@@ -155,6 +164,8 @@ function layout(){
     x=clamp(x,W-IMG_W*s,0);
   }
   Object.assign(base0,{x,y,w:IMG_W*s,h:IMG_H*s});place(0);
+  // the moon is pinned to where it sits at rest: it does not follow the fox, the cursor or the scroll
+  Object.assign(mrect,{x:x+MOON.x*base0.w,y:y+MOON.y*base0.h,w:MOON.w*base0.w,h:MOON.h*base0.h});
 }
 function place(pr){ // scroll: slow cinematic push-in toward the fox, image drifts up slower than the page
   const k=1+.14*pr,ax=base0.x+.52*base0.w,ay=base0.y+.5*base0.h;
@@ -210,7 +221,16 @@ function update(dt){
   st.nb-=dt;if(st.nb<=0){st.blink=1;st.nb=rnd(2.6,6)}st.blink=Math.max(0,st.blink-dt*7);
   st.ts=lerp(st.ts,clamp(Math.abs(sv)/1400,0,.9)+(near?.4:0),ease(dt,2));
   if(ready&&fade<1)fade=Math.min(1,fade+dt/1.4);
+  logo(dt,onPage);
   particles(dt,dy);
+}
+
+/* ---------- hero logo grows smoothly with the scroll (uniform scale: proportions never change) ---------- */
+function logo(dt,onPage){
+  const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(!el)return;
+  const p=onPage?0:clamp(scrollY/(heroH()*(portrait?.5:.6)),0,1),e=p*p*(3-2*p);
+  st.ls=lerp(st.ls,1+(portrait?.28:.32)*e,ease(dt,6));
+  if(Math.abs(st.ls-st.lsSet)>.0008){st.lsSet=st.ls;el.style.transformOrigin='50% 100%';el.style.scale=st.ls.toFixed(4)}
 }
 
 /* ---------- loop ---------- */
@@ -235,6 +255,7 @@ function still(){ // reduced motion: the artwork, calm and still
   const y=scrollY,onPage=D.body.classList.contains('pp'),pr=onPage?1:clamp(y/heroH(),0,1);
   place(pr);
   Object.assign(st,{prog:pr,dim:lerp(1,mobile?.16:.24,clamp((pr-.15)/.7,0,1)),mx:0,my:0,ml:0,aw:0,blink:0,yaw:0,pitch:0,ts:0});
+  {const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(el)el.style.scale='';st.ls=st.lsSet=1}
   t=0;if(ready)fade=1;renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 let stillQ=false;const stillSoon=()=>{if(stillQ)return;stillQ=true;requestAnimationFrame(()=>{stillQ=false;if(reduced)still()})};
 
@@ -248,10 +269,10 @@ function resize(){
 
 /* ---------- load the artwork after the page itself ---------- */
 function loadArt(){
-  const im=new Image();im.decoding='async';
-  im.onload=()=>{img=im;if(gl)upload();ready=true;if(reduced)still()};
-  im.onerror=()=>{R.classList.remove('ks','ks-gl')};
-  im.src=(W<900||portrait)?'img/kyubi-fox-m.webp':'img/kyubi-fox.webp';
+  const get=src=>new Promise((ok,no)=>{const im=new Image();im.decoding='async';im.onload=()=>ok(im);im.onerror=no;im.src=src});
+  Promise.all([get((W<900||portrait)?'img/kyubi-fox-m.webp':'img/kyubi-fox.webp'),get('img/kyubi-moon.webp')])
+    .then(([a,b])=>{img=a;moon=b;if(gl)upload();ready=true;if(reduced)still()})
+    .catch(()=>{R.classList.remove('ks','ks-gl')});
 }
 const later=()=>('requestIdleCallback' in window)?requestIdleCallback(loadArt,{timeout:1200}):setTimeout(loadArt,300);
 

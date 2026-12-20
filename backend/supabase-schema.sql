@@ -1,17 +1,124 @@
--- Reference schema for hosting KYUBI ART on Supabase (NOT tested; adapt before use).
--- Mirrors the document store the site expects: path = 'collection/docId', data = JSON.
-create table if not exists docs(path text primary key, data jsonb not null, updated_at timestamptz default now());
-create table if not exists admins(user_id uuid primary key references auth.users(id));
-alter table docs enable row level security;
-create or replace function is_admin() returns boolean language sql stable security definer as
-$$ select exists(select 1 from admins where user_id = auth.uid()) $$;
+-- KYUBI ART on Supabase: accounts (Google), visitor profiles, shared site data, image storage.
+-- Run the whole file once in Supabase → SQL Editor → New query → Run. It is safe to run again (idempotent).
+-- Security model (enforced by the database with Row Level Security, whatever the browser does):
+--   * anyone (even signed out) reads only: the published site (pub/*), the moderation list and product reviews
+--   * a signed-in visitor reads and writes ONLY their own profile and their own reviews, never anyone else's
+--   * only users listed in table `admins` (the owner) edit the site, see drafts/versions and manage reviews
+--   * visitors can never add themselves to `admins`: that table has no API access at all (SQL editor only)
 
--- Visitors (even signed out) read published content, moderation list and reviews.
-create policy pub_read on docs for select using (path like 'pub/%' or path like 'moderation/%' or path like 'reviews/%');
--- Admin: full access (draft/*, versions/*, profiles/*, writing pub/* and moderation/*).
-create policy admin_all on docs for all using (is_admin()) with check (is_admin());
--- Signed-in users: only their own review document and profile document (doc id = their user id).
-create policy own_reviews on docs for all using (path = 'reviews/' || auth.uid()::text) with check (path = 'reviews/' || auth.uid()::text);
-create policy own_profile on docs for all using (path = 'profiles/' || auth.uid()::text) with check (path = 'profiles/' || auth.uid()::text);
--- Enable Realtime on table "docs" (for onSnapshot), create a public Storage bucket "images" (public read, admin write),
--- then insert your user into admins:  insert into admins values ('<your auth user uuid>');
+-- ---------- tables ----------
+create table if not exists public.docs(
+  path text primary key check (path ~ '^[a-z]+/[A-Za-z0-9_.:-]+$'),
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.admins(
+  user_id uuid primary key references auth.users(id) on delete cascade
+);
+-- one profile per account, created automatically at the first Google sign-in
+create table if not exists public.members(
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text check (char_length(display_name) <= 80),
+  avatar_url text check (char_length(avatar_url) <= 600),
+  email text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.docs enable row level security;
+alter table public.admins enable row level security;   -- no policies: unreachable from the website
+alter table public.members enable row level security;
+revoke all on public.admins from anon, authenticated;
+
+-- ---------- helpers ----------
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as
+$$ select exists(select 1 from public.admins where user_id = auth.uid()) $$;
+
+-- public display names of reviewers (only the name: no email, no photo, no private data)
+create or replace function public.member_names(ids uuid[]) returns table(id uuid, name text)
+language sql stable security definer set search_path = public as
+$$ select m.id, coalesce(nullif(split_part(m.display_name, ' ', 1), ''), 'KYUBI') from public.members m where m.id = any(ids) limit 500 $$;
+
+revoke all on function public.is_admin() from public;
+revoke all on function public.member_names(uuid[]) from public;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.member_names(uuid[]) to anon, authenticated;
+
+-- profile row for every new account
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as
+$$ begin
+  insert into public.members(id, display_name, avatar_url, email)
+  values (new.id,
+          left(coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)), 80),
+          left(coalesce(new.raw_user_meta_data->>'avatar_url', new.raw_user_meta_data->>'picture'), 600),
+          new.email)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+
+-- ---------- docs: who reads / writes what ----------
+drop policy if exists pub_read on public.docs;
+drop policy if exists admin_all on public.docs;
+drop policy if exists own_reviews on public.docs;
+drop policy if exists own_profile on public.docs;
+drop policy if exists own_read on public.docs;
+drop policy if exists own_insert on public.docs;
+drop policy if exists own_update on public.docs;
+drop policy if exists own_delete on public.docs;
+
+-- everyone: the published site, the moderation list and the reviews
+create policy pub_read on public.docs for select
+  using (path like 'pub/%' or path like 'moderation/%' or path like 'reviews/%');
+-- the owner: everything
+create policy admin_all on public.docs for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+-- a visitor: only their own two documents (profile = nick, bio, favourites; reviews = their ratings), size-limited
+create policy own_read on public.docs for select to authenticated
+  using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text));
+create policy own_insert on public.docs for insert to authenticated
+  with check (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text) and octet_length(data::text) < 60000);
+create policy own_update on public.docs for update to authenticated
+  using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text))
+  with check (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text) and octet_length(data::text) < 60000);
+create policy own_delete on public.docs for delete to authenticated
+  using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text));
+
+grant select on public.docs to anon;
+grant select, insert, update, delete on public.docs to authenticated;
+
+-- ---------- members: own row only (the owner sees all) ----------
+drop policy if exists member_read on public.members;
+drop policy if exists member_update on public.members;
+create policy member_read on public.members for select to authenticated
+  using (id = auth.uid() or public.is_admin());
+create policy member_update on public.members for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+revoke all on public.members from anon, authenticated;
+grant select on public.members to authenticated;
+grant update (display_name, avatar_url) on public.members to authenticated;
+
+-- ---------- live updates (Realtime respects the rules above) ----------
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'docs') then
+    alter publication supabase_realtime add table public.docs;
+  end if;
+end $$;
+
+-- ---------- images: public to view, only the owner uploads ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('images', 'images', true, 8388608, array['image/png','image/jpeg','image/webp','image/gif','image/svg+xml','image/avif'])
+on conflict (id) do update set public = true;
+drop policy if exists images_read on storage.objects;
+drop policy if exists images_admin_insert on storage.objects;
+drop policy if exists images_admin_update on storage.objects;
+drop policy if exists images_admin_delete on storage.objects;
+create policy images_read on storage.objects for select using (bucket_id = 'images');
+create policy images_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'images' and public.is_admin());
+create policy images_admin_update on storage.objects for update to authenticated using (bucket_id = 'images' and public.is_admin());
+create policy images_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'images' and public.is_admin());
+
+-- ---------- make yourself the owner (run AFTER you have signed in once with Google on the site) ----------
+-- insert into public.admins(user_id) select id from auth.users where email = 'YOUR-GOOGLE-EMAIL@gmail.com';

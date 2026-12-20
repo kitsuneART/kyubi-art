@@ -192,3 +192,14 @@ header:has(nav.open) #mb .l1{transform:translateY(5px) rotate(45deg)}header:has(
  .nav nav.open a:last-child{border-bottom:0}
 }
 @media(max-width:370px){.brand{letter-spacing:.14em;font-size:12px}.brand .hk{display:none}.hbtn{width:34px}}
+/* Accounts (js/kyubi-auth.js): Google sign-in button, sign-out, the visitor's photo in the header */
+.gbtn{display:inline-flex;align-items:center;gap:12px;margin-top:10px;padding:12px 22px 12px 18px;border-radius:999px;border:1px solid rgba(184,149,74,.55);background:linear-gradient(180deg,rgba(20,14,15,.85),rgba(8,6,7,.85));color:#f1ece6;font:600 15px 'Cairo',sans-serif;cursor:pointer;box-shadow:0 10px 30px -12px rgba(0,0,0,.9);transition:border-color .3s,box-shadow .35s,transform .2s,background .35s}
+.gbtn svg{flex:none;background:#fff;border-radius:50%;padding:5px;box-sizing:content-box}
+.gbtn:hover,.gbtn:focus-visible{border-color:var(--red);background:linear-gradient(180deg,rgba(60,10,16,.9),rgba(14,6,8,.9));box-shadow:0 0 0 1px rgba(193,18,31,.35),0 12px 34px -10px rgba(193,18,31,.55);outline:none}
+.gbtn:active{transform:scale(.97)}.gbtn:disabled{opacity:.6;cursor:progress}
+.gnote{margin-top:12px;font-size:12.5px}
+.gout{margin-top:8px;padding:5px 14px;border-radius:999px;border:1px solid rgba(184,149,74,.45);background:none;color:var(--gold2);font:600 12.5px 'Cairo',sans-serif;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s}
+.gout:hover,.gout:focus-visible{border-color:var(--red);color:#fff;box-shadow:0 0 14px rgba(193,18,31,.45);outline:none}
+#pb.in{padding:0}#pb.in img,#pb.in b{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(184,149,74,.7),0 0 0 3px rgba(193,18,31,.18)}
+#pb.in b{display:grid;place-items:center;background:#1a1012;color:var(--gold2);font:700 13px 'Cinzel',serif}
+#pb.in:hover img,#pb.in:hover b{box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(193,18,31,.6)}

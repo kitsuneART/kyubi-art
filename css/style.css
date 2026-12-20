@@ -116,7 +116,11 @@ body.pp #prod{animation:pgin .8s cubic-bezier(.2,.7,.2,1)}#site{animation:pgin .
 #kterrain{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block;opacity:0;transition:opacity 1.6s ease}#kterrain.on{opacity:1}
 #kbg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block}
 html.ks .hero{background:none}
-html.ks .hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,var(--bg) 0%,rgba(10,10,10,0) 22%)}
+/* one continuous world: the fixed background shows through every section, with no bands, hairlines or dividers between them */
+#kscene,#kterrain,#kbg{height:100vh;height:100lvh}
+html.ks section:before,html.ks .wv{display:none}
+html.ks footer{border-top-color:transparent;background:none}
+html.ks .step,html.ks form,html.ks .panel{background:rgba(14,12,13,.78)}
 html.ks #p1,html.ks #p2{display:none}
 html.ks .hero>.wrap{position:relative;z-index:1}
 #mot{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));inset-inline-end:22px;z-index:40;width:38px;height:38px;opacity:.8;border-radius:50%;border:1px solid var(--line);background:rgba(10,10,10,.78);color:var(--mut);font-size:12px;letter-spacing:-.1em;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s,opacity .4s}

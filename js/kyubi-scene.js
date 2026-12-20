@@ -195,8 +195,11 @@ function still(){ // reduced motion: the background, calm and still
   t=0;fade=1;if(terrain)terrain.render(0,tstate());if(!retired)renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 let stillQ=false;const stillSoon=()=>{if(stillQ)return;stillQ=true;requestAnimationFrame(()=>{stillQ=false;if(reduced)still()})};
 
-function resize(){
-  W=innerWidth;H=innerHeight;mobile=W<760||COARSE.matches;
+function resize(e){
+  // phones: the address bar showing or hiding only changes the height a little; the canvases already cover the
+  // largest viewport (CSS 100lvh), so keep drawing as is instead of resizing mid-scroll (no flash, no jump)
+  if(e&&mobile&&innerWidth===W&&Math.abs(innerHeight-H)<160)return;
+  W=innerWidth;H=Math.max(innerHeight,pc.clientHeight||0);mobile=W<760||COARSE.matches;
   DPR=Math.min(devicePixelRatio||1,mobile?1:1.5)*(q<.8?.75:1);
   SDPR0=Math.min(devicePixelRatio||1,mobile?1.5:1.25);SDPR=0;
   pc.width=Math.round(W*DPR);pc.height=Math.round(H*DPR);sizeScene();
@@ -244,7 +247,7 @@ addEventListener('pointerdown',pt,{passive:true});
 D.addEventListener('mouseleave',()=>{ptr.on=false});
 addEventListener('scroll',()=>{showBtn();if(reduced)stillSoon()},{passive:true});
 addEventListener('hashchange',()=>{if(reduced)setTimeout(still,60)});
-addEventListener('resize',()=>{resize();showBtn()});
+addEventListener('resize',e=>{resize(e);showBtn()});
 D.addEventListener('visibilitychange',()=>D.hidden?stop():start());
 
 /* ---------- boot ---------- */

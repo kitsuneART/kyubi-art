@@ -6,7 +6,7 @@
      Content-Security-Policy: scripts only from this site (plus the exact loading-screen script, by its hash), data only
      from this site and the Supabase project, no plugins, no frames, no <base> hijacking. If you change the Supabase
      project in js/config.js, or edit the inline loading-screen script, update this line too (see SECURITY.md). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6CV1kNupJT95LYoRY/SHTjm/A7YYM24UIlhU+ABchks='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://taufxhssnagzjjfabqlo.supabase.co wss://taufxhssnagzjjfabqlo.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l+XrWoacrEO+uxg8qgpHCt2KH04aY/WjwRQuFMPfrGg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://taufxhssnagzjjfabqlo.supabase.co wss://taufxhssnagzjjfabqlo.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="js/kyubi-guard.js"></script>
 <title>KYUBI ART</title>
@@ -17,23 +17,24 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="kl" role="status" aria-label="Loading KYUBI ART"><div class="kl-st"><div class="kl-rays"></div><div class="kl-glow"></div><div class="kl-pt"></div><div class="kl-cord"></div><div class="kl-coin"><div class="kl-bail"></div><div class="kl-f kl-a"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div><div class="kl-f kl-b"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div></div></div><div class="kl-nm">KYUBI ART</div></div>
+<div id="kl" role="status" aria-label="Loading KYUBI ART"><div class="kl-st"><div class="kl-rays"></div><div class="kl-glow"></div><div class="kl-pt"></div><div class="kl-coin"><div class="kl-f kl-a"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div><div class="kl-f kl-b"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div></div></div><div class="kl-nm">KYUBI ART</div></div>
 <noscript><style>#kl{display:none}html.ld,html.ld body{overflow:auto}</style></noscript>
-<script>/* loading screen: spins up slowly, speeds up while the page loads, slows back down and settles on its face once the
-   main content is ready (DOM, fonts and the hero logo, or the full load event, whichever comes first), then fades out */
+<script>/* loading screen: a free-standing metal coin floats gently in the middle and turns slowly around its axis; once the
+   main content is ready (DOM, fonts and the hero logo, or the full load event, whichever comes first) it eases to a stop
+   on its face, then fades out */
 (function(){var D=document,R=D.documentElement,L=D.getElementById('kl');if(!L)return;R.classList.add('ld');
-try{var C=L.querySelector('.kl-coin'),P=L.querySelector('.kl-pt'),i,h='',T=12;
-for(i=0;i<T;i++)h+='<div class="kl-e" style="transform:translateZ(calc(var(--c)*'+(-.033+.066*i/(T-1)).toFixed(4)+'))"></div>';C.insertAdjacentHTML('afterbegin',h);h='';
+try{var C=L.querySelector('.kl-coin'),P=L.querySelector('.kl-pt'),i,h='',T=20;
+for(i=0;i<T;i++)h+='<div class="kl-e'+(i%2?' d':'')+'" style="transform:translateZ(calc(var(--c)*'+(-.046+.092*i/(T-1)).toFixed(4)+'))"></div>';C.insertAdjacentHTML('afterbegin',h);h='';
 for(i=0;i<22;i++){var a=Math.random()*6.283,r=22+Math.random()*24;h+='<i class="'+(i%5?'':'w')+'" style="--x:'+(50+Math.cos(a)*r).toFixed(1)+'%;--y:'+(52+Math.sin(a)*r*.8).toFixed(1)+'%;--s:'+(2+Math.random()*4).toFixed(1)+'px;--d:'+(2.2+Math.random()*2.6).toFixed(2)+'s;--w:-'+(Math.random()*4).toFixed(2)+'s"></i>'}P.innerHTML=h;
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;try{var m=localStorage.getItem('kyubi_motion');if(m)still=m==='reduce'}catch(e){}
-var AC=820,ready=false,ph=0,ang=0,v=40,goal=0,t0=performance.now(),last=t0,tr=0,done=false,ea=function(dt,k){return 1-Math.exp(-dt*k)};
-function set(){C.style.transform='rotateX('+(8*Math.sin(tr*.9)).toFixed(2)+'deg) rotateY('+ang.toFixed(2)+'deg)';var q=((ang%360)+360)%360;
- L.style.setProperty('--sh',(-q)+'deg');L.style.setProperty('--sp',(100-((q+90)%180)/180*100).toFixed(1)+'%');L.style.setProperty('--v',Math.min(1,v/700).toFixed(3))}
+var AC=70,ready=false,ph=0,ang=0,v=30,goal=0,t0=performance.now(),last=t0,tr=0,done=false,ea=function(dt,k){return 1-Math.exp(-dt*k)};
+function set(){var fy=(-.045*Math.sin(tr*1.25)).toFixed(4);C.style.transform='translateY(calc(var(--c)*'+fy+')) rotateX('+(7*Math.sin(tr*.8)).toFixed(2)+'deg) rotateY('+ang.toFixed(2)+'deg) rotateZ('+(2.5*Math.sin(tr*.6)).toFixed(2)+'deg)';var q=((ang%360)+360)%360;
+ L.style.setProperty('--fy',fy);L.style.setProperty('--sh',(-q)+'deg');L.style.setProperty('--sp',(100-((q+90)%180)/180*100).toFixed(1)+'%');L.style.setProperty('--v',(.32+.16*Math.sin(tr*1.4)).toFixed(3))}
 function out(){if(done)return;done=true;R.classList.remove('ld');L.classList.add('out');D.dispatchEvent(new Event('kyubi:ready'));setTimeout(function(){L.remove()},1000)}
 function f(now){var dt=Math.min(.1,(now-last)/1000),el=(now-t0)/1000;last=now;tr+=dt;
- if(ph===0){v+=(40+660*Math.min(1,el/1.6)*Math.min(1,el/1.6)-v)*ea(dt,3);if(ready&&el>.7)ph=1}           // slow start, then faster and faster
+ if(ph===0){v+=(75-v)*ea(dt,1.5);if(ready&&el>1)ph=1}                                                // a calm, steady turn while it floats
  else if(ph===1){goal=Math.ceil((ang+v*v/(2*AC)+40)/180)*180;ph=2}                                    // content ready: plan a smooth stop on a face
- else if(ph===2){var d=goal-ang;v=Math.max(14,Math.min(v,Math.sqrt(2*AC*d)));if(d<=v*dt){ang=goal;v=0;set();out();return}}  // slow back down and settle
+ else if(ph===2){var d=goal-ang;v=Math.max(10,Math.min(v,Math.sqrt(2*AC*d)));if(d<=v*dt){ang=goal;v=0;set();out();return}}  // slow back down and settle
  ang+=v*dt;set();requestAnimationFrame(f)}
 function ok(){if(ready)return;ready=true;if(still){C.style.transform='none';out()}}
 function check(){var w=[];if(D.fonts&&D.fonts.ready)w.push(D.fonts.ready);var g=D.querySelector('#herologo img');

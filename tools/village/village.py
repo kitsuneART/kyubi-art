@@ -154,22 +154,18 @@ if __name__ == '__main__':
         bpy.ops.object.select_all(action='SELECT')
         bpy.ops.export_scene.gltf(filepath=f'{OUT}/village.glb', export_image_format='NONE', export_materials='PLACEHOLDER', export_apply=True, use_selection=True, export_animations=False)
         json.dump(info, open(f'{OUT}/village.json', 'w'), separators=(',', ':')); print('exported', os.path.getsize(f'{OUT}/village.glb') // 1024, 'KB')
-    if mode == 'bake':                                                      # bake <land|build> <sky|sun|night> <size> <samples>
-        name, kind, size, spp = sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); place_trees(tk, info); sc = cycles(spp); sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 3; sc.cycles.use_denoising = False; sc.cycles.sample_clamp_indirect = 4
+    if mode == 'bake':                                                      # bake <land|build> <size> <samples>
+        name, size, spp = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); place_trees(tk, info); sc = cycles(spp); sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 3; sc.cycles.use_denoising = False; sc.cycles.sample_clamp_indirect = 4
         w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; nt = w.node_tree
-        if kind == 'sky': bg.inputs[0].default_value = (.62, .78, 1, 1); bg.inputs[1].default_value = 1
-        elif kind == 'sun':
-            bg.inputs[1].default_value = 0; l = bpy.data.lights.new('s', 'SUN'); l.energy = 3.14; l.color = (1, .9, .76); lo = bpy.data.objects.new('s', l); sc.collection.objects.link(lo); lo.rotation_euler = (.75, .25, .5)
-        else:
-            bg.inputs[0].default_value = (.5, .22, .34, 1); bg.inputs[1].default_value = .035
-            for p in info['lanterns']:
-                l = bpy.data.lights.new('p', 'POINT'); l.energy = 16 * p[3]; l.color = (1, .36, .13); l.shadow_soft_size = .16; lo = bpy.data.objects.new('p', l); sc.collection.objects.link(lo); lo.location = (p[0], p[1], p[2] - .25)
-            for n, c, e in (('shoji', (1, .55, .24), 1.5), ('glow', (1, .5, .18), 5)):
-                b = bpy.data.materials[n].node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e
+        bg.inputs[0].default_value = (.5, .22, .34, 1); bg.inputs[1].default_value = .035
+        for p in info['lanterns']:
+            l = bpy.data.lights.new('p', 'POINT'); l.energy = 16 * p[3]; l.color = (1, .36, .13); l.shadow_soft_size = .16; lo = bpy.data.objects.new('p', l); sc.collection.objects.link(lo); lo.location = (p[0], p[1], p[2] - .25)
+        for n, c, e in (('shoji', (1, .55, .24), 1.5), ('glow', (1, .5, .18), 5)):
+            b = bpy.data.materials[n].node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e
         img = bpy.data.images.new('lm', size, size, float_buffer=True); done = set()
         for o in sets[name]:
             m = o.data.materials[0]
             if m.name in done: continue
             done.add(m.name); n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = img; u = m.node_tree.nodes.new('ShaderNodeUVMap'); u.uv_map = 'UV1'; m.node_tree.links.new(u.outputs[0], n.inputs[0]); m.node_tree.nodes.active = n
-        sel(sets[name]); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'INDIRECT'} if kind == 'sun' else {'DIRECT', 'INDIRECT'}, margin=6, margin_type='EXTEND', use_clear=True)
-        a = np.empty(size * size * 4, 'f'); img.pixels.foreach_get(a); np.save(f'{OUT}/lm_{name}_{kind}.npy', a.reshape(size, size, 4)[::-1, :, :3].astype('f2')); print('baked', name, kind, float(a.mean()))
+        sel(sets[name]); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=6, margin_type='EXTEND', use_clear=True)
+        a = np.empty(size * size * 4, 'f'); img.pixels.foreach_get(a); np.save(f'{OUT}/lm_{name}_night.npy', a.reshape(size, size, 4)[::-1, :, :3].astype('f2')); print('baked', name, float(a.mean()))

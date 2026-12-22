@@ -1,4 +1,4 @@
-"""The four galleries and the product hall. usage: python rooms.py export | bake <room> <day|night> <size> <spp> | preview <room>"""
+"""The four galleries and the product hall. usage: python rooms.py export | bake <room> <size> <spp> | preview <room>"""
 import bpy, math, sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import village as V
@@ -65,18 +65,18 @@ def make(n):
     for o in ls: o.data.uv_layers.active = o.data.uv_layers['UV1']
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ls]; bpy.context.view_layer.objects.active = ls[0]
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.002, area_weight=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT'); return obs, ls, i
-def lights(n, kind, obs, info):
+def lights(n, obs, info):
     sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[1].default_value = 0
     def em(m, c, e): b = bpy.data.materials[m]; b.use_nodes = True; p = b.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value = (*c, 1); p.inputs['Emission Strength'].default_value = e
-    if 'window' in obs: em('window', (1, .95, .88) if kind == 'day' else (.55, .16, .14), 5 if kind == 'day' else .7)
-    if 'lamp' in obs: em('lamp', (1, .72, .42) if kind == 'day' else (1, .42, .15), 1.2 if kind == 'day' else 24)
+    if 'window' in obs: em('window', (.55, .16, .14), .7)
+    if 'lamp' in obs: em('lamp', (1, .42, .15), 24)
     def area(p, sz, e, c):
         l = bpy.data.lights.new('a', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = sz; l.energy = e; l.color = c; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p
     if n == 'art':
-        area((0, D / 2, H - .4), (2.6, D - 2), 420 if kind == 'day' else 26, (1, .97, .93) if kind == 'day' else (1, .5, .3))
+        area((0, D / 2, H - .4), (2.6, D - 2), 26, (1, .5, .3))
         for p in info['lamps']:
-            l = bpy.data.lights.new('s', 'SPOT'); l.energy = 110 if kind == 'day' else 190; l.spot_size = 1.15; l.spot_blend = .9; l.color = (1, .86, .68) if kind == 'day' else (1, .62, .36); o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.location = p; import mathutils; o.rotation_euler = mathutils.Vector((math.copysign(2.3, p[0]), 0, -1.55)).to_track_quat('-Z', 'Y').to_euler()
-    area((0, D + .4, 3.05), (2.2, .4), 45 if kind == 'day' else 110, (1, .82, .6) if kind == 'day' else (1, .35, .16))
+            l = bpy.data.lights.new('s', 'SPOT'); l.energy = 190; l.spot_size = 1.15; l.spot_blend = .9; l.color = (1, .62, .36); o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.location = p; import mathutils; o.rotation_euler = mathutils.Vector((math.copysign(2.3, p[0]), 0, -1.55)).to_track_quat('-Z', 'Y').to_euler()
+    area((0, D + .4, 3.05), (2.2, .4), 110, (1, .35, .16))
 if __name__ == '__main__':
     mode = sys.argv[1]; bpy.ops.wm.read_factory_settings(use_empty=True)
     if mode == 'export':
@@ -85,11 +85,11 @@ if __name__ == '__main__':
             bpy.ops.wm.read_factory_settings(use_empty=True); obs, ls, i = make(n); J[n] = i; bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=f'{OUT}/room_{n}.glb', export_image_format='NONE', export_materials='PLACEHOLDER', use_selection=True, export_animations=False)
         json.dump(dict(rooms=J, W=W, D=D, H=H), open(f'{OUT}/rooms.json', 'w')); print('exported')
     else:
-        n = sys.argv[2]; kind = sys.argv[3]; obs, ls, info = make(n); lights(n, kind, obs, info); sc = V.cycles(int(sys.argv[5]) if len(sys.argv) > 5 else 40)
+        n = sys.argv[2]; obs, ls, info = make(n); lights(n, obs, info); sc = V.cycles(int(sys.argv[4]) if len(sys.argv) > 4 else 40)
         if mode == 'preview':
-            import mathutils; c = bpy.data.cameras.new('c'); c.lens = 22; co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); co.location = (.6, .9, 1.65); co.rotation_euler = (mathutils.Vector((-.3, 12, 1.5)) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co; sc.render.resolution_x, sc.render.resolution_y = 800, 450; sc.render.filepath = f'{OUT}/room_{n}_{kind}.png'; bpy.ops.render.render(write_still=True)
+            import mathutils; c = bpy.data.cameras.new('c'); c.lens = 22; co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); co.location = (.6, .9, 1.65); co.rotation_euler = (mathutils.Vector((-.3, 12, 1.5)) - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.camera = co; sc.render.resolution_x, sc.render.resolution_y = 800, 450; sc.render.filepath = f'{OUT}/room_{n}.png'; bpy.ops.render.render(write_still=True)
         else:
-            size = int(sys.argv[4]); sc.cycles.use_denoising = False; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 4; sc.cycles.sample_clamp_indirect = 5; img = bpy.data.images.new('lm', size, size, float_buffer=True)
+            size = int(sys.argv[3]); sc.cycles.use_denoising = False; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 4; sc.cycles.sample_clamp_indirect = 5; img = bpy.data.images.new('lm', size, size, float_buffer=True)
             for o in ls:
                 m = o.data.materials[0]; m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; u = m.node_tree.nodes.new('ShaderNodeUVMap'); u.uv_map = 'UV1'; m.node_tree.links.new(u.outputs[0], t.inputs[0]); m.node_tree.nodes.active = t
-            bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=5, margin_type='EXTEND', use_clear=True); a = np.empty(size * size * 4, 'f'); img.pixels.foreach_get(a); np.save(f'{OUT}/lm_room_{n}_{kind}.npy', a.reshape(size, size, 4)[::-1, :, :3].astype('f2')); print('baked', n, kind, float(a.mean()))
+            bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=5, margin_type='EXTEND', use_clear=True); a = np.empty(size * size * 4, 'f'); img.pixels.foreach_get(a); np.save(f'{OUT}/lm_room_{n}_night.npy', a.reshape(size, size, 4)[::-1, :, :3].astype('f2')); print('baked', n, float(a.mean()))

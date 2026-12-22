@@ -4,7 +4,7 @@
 #w3,.w3-poster,.w3-fade{position:absolute;inset:0;width:100%;height:100%;display:block}.w3-poster{background:#050303 center/cover no-repeat}#w3{opacity:0;transition:opacity 1.4s}html.w3-ready #w3{opacity:1}.w3-fade{background:#030202;opacity:0;pointer-events:none}html:not(.w3-ready) .w3-fade{display:none}
 html.w3 #kscene,html.w3 #kbg,html.w3 #kterrain,html.w3 #kcine,html.w3 .hero>.par,html.w3 .hero>#petals,html.w3 .hero>.kj,html.w3 .hero:after{display:none!important}
 html.w3 .hero{background:none;min-height:100svh}
-/* text over the scene: soft shade behind the hero words so they stay readable by day and by night */
+/* text over the scene: soft shade behind the hero words so they stay readable */
 html.w3 .hero>.wrap{opacity:calc(1 - var(--w3p,0)*1.25)}
 html.w3 .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(62% 52% at 50% 52%,rgba(6,3,4,.62),rgba(6,3,4,.28) 55%,transparent 78%);opacity:calc(1 - var(--w3p,0));pointer-events:none}
 html.w3 .hero p{color:#efe6de;text-shadow:0 1px 10px rgba(0,0,0,.85)}html.w3 .hero .sub{text-shadow:0 1px 10px rgba(0,0,0,.9)}html.w3 .hero .btn:not(.r){background:rgba(8,5,6,.5)}
@@ -33,5 +33,5 @@ html.w3 #mot{z-index:6}
 @media(max-width:400px){.hact .hbtn{width:32px}}
 /* the logo leaves room for the village on the first screen */
 html.w3 .hero .logoimg{width:min(82vw,56svh,460px)}
-/* the scene behind can be bright (day) or red (night): keep the bar and the small red words readable */
+/* the scene behind glows red and gold: keep the bar and the small red words readable */
 html.w3 header,html.w3 header.sc{background:rgba(9,6,7,.8)}html.w3 .nav nav a{color:#e9e0d8}html.w3 .hero .sub{color:#ffd9c9}

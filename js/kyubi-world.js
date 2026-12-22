@@ -127,6 +127,7 @@ function setLight(v,mine){if(v!=='day'&&v!=='night'||v===light)return;light=v;R.
 let acct='';async function saveAccount(){try{if(typeof db==='undefined'||!db||!ME.id||PF.light===light)return;acct=ME.id;await db.doc('profiles/'+ME.id).set({...PF,light,at:PF.at||Date.now()})}catch(e){console.info('kyubi: lighting is saved on this device only')}}
 function syncAccount(){if(typeof ME==='undefined'||!ME.id){acct='';return}if(acct===ME.id||!PF||!PF.light)return;acct=ME.id;if(PF.light!==light){setLight(PF.light);panel()}}
 panel();window.kyubiWorld={get on(){return active},get light(){return light},setLight:v=>{setLight(v,true);panel()},get _w(){return world}};
-const go=()=>('requestIdleCallback'in window)?requestIdleCallback(boot,{timeout:900}):setTimeout(boot,200);
+const ready=()=>new Promise(r=>{const t=Date.now(),f=()=>!R.classList.contains('ld')||Date.now()-t>6000?setTimeout(r,250):setTimeout(f,120);f()}); // let the loading screen finish first
+const go=()=>ready().then(()=>('requestIdleCallback'in window)?requestIdleCallback(boot,{timeout:900}):setTimeout(boot,200));
 if(active){homeParts();pageParts();onScroll();if(D.readyState==='complete')go();else addEventListener('load',go,{once:true})}
 })();

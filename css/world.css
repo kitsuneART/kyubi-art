@@ -33,3 +33,5 @@ html.w3 #mot{z-index:6}
 @media(max-width:400px){.hact .hbtn{width:32px}}
 /* the logo leaves room for the village on the first screen */
 html.w3 .hero .logoimg{width:min(82vw,56svh,460px)}
+/* the scene behind can be bright (day) or red (night): keep the bar and the small red words readable */
+html.w3 header,html.w3 header.sc{background:rgba(9,6,7,.8)}html.w3 .nav nav a{color:#e9e0d8}html.w3 .hero .sub{color:#ffd9c9}

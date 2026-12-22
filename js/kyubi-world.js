@@ -101,7 +101,7 @@ function off(){active=false;R.classList.remove('w3','w3-in','w3-ready');world&&w
 async function boot(){if(!active||loading)return;loading=1;homeParts();pageParts();onScroll();const t=el('div','w3-load',x('load'));B.append(t);
   try{const m=await import(new URL('kyubi-world3d.js',SRC).href);if(D.fonts&&D.fonts.load)await Promise.race([D.fonts.load('600 40px Cinzel'),new Promise(r=>setTimeout(r,1500))]);
     const w=await m.createWorld({canvas,base:BASE,mobile,night:light==='night',reduced:rm(),onLabels:drawLabels,onLost:()=>fail('graphics context lost'),onSlow:()=>{if(LS.get('kyubi_world')!=='on')fail('too slow on this device')}});
-    if(!active){w.stop();return}world=w;w.resize(innerWidth,bigH());await sync(true);if(!world)return;R.classList.add('w3-ready');hallSig=where().place==='hall'?JSON.stringify(view(I.find(p=>p.id===where().id)||{})):'';onScroll();w.loadFox().catch(e=>console.warn('fox:',e))}catch(e){fail(e)}finally{t.remove()}}
+    if(!active){w.stop();return}world=w;w.resize(innerWidth,bigH());await sync(true);if(!world)return;R.classList.add('w3-ready');hallSig=where().place==='hall'?JSON.stringify(view(I.find(p=>p.id===where().id)||{})):'';onScroll()}catch(e){fail(e)}finally{t.remove()}}
 const probe=el('div','w3-lvh');B.append(probe);const bigH=()=>Math.max(innerHeight,mobile?probe.offsetHeight:0);
 let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{if(mobile&&innerWidth===vw&&Math.abs(innerHeight-vh)<170)return;vw=innerWidth;vh=innerHeight;if(world){world.resize(innerWidth,bigH());if(rm())world.still()}later()});
 addEventListener('scroll',later,{passive:true});addEventListener('pointermove',e=>{if(world&&e.pointerType==='mouse')world.pointer(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1)},{passive:true});

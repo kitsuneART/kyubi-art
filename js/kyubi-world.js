@@ -5,27 +5,27 @@
      #i-<product>    the product hall
    It only reads the site's data (I, C, S …) and never changes products. The heavy part (js/kyubi-world3d.js and
    assets/world/) loads after the page. If it cannot run, or the visitor chose normal browsing, the site stays as it was.
-   Also owns the settings panel: Lighting (day / night), 3D world on / off. */
+   Also owns the settings panel: 3D world on / off. The world is always at night. */
 (()=>{'use strict';
 const D=document,R=D.documentElement,B=D.body,LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const SRC=(D.currentScript&&D.currentScript.src)||new URL('js/kyubi-world.js',location.href).href,BASE=new URL('../assets/world/',SRC).href;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),el=(t,c,h)=>{const e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const HOUSES=['3d','art','custom','design'],mobile=innerWidth<760||matchMedia('(pointer: coarse)').matches;
-const X={ar:{set:'الإعدادات',light:'الإضاءة',day:'نهار',night:'ليل',world:'العالم ثلاثي الأبعاد',on:'تشغيل',off:'تصفح عادي',enter:'ادخل البيت',load:'نفتح لك أبواب القرية…',hint:'مرّر لتمشي في القرية',skip:'تخطَّ الجولة',back:'العودة إلى القرية',empty:'قريباً',emptyP:'لم نعرض أعمالاً في هذا البيت بعد. يمكنك طلب تصميم خاص بك الآن.',order:'اطلب تصميماً',walk:'مرّر لتتجول بين المعروضات',more:'القاعة التالية',prev:'القاعة السابقة',hall:'القاعة',drag:'اسحب لتدوير المنتج · مرّر لتقترب',near:'مرّر لتقترب من اللوحة',det:'كل التفاصيل',house:'البيوت',no:'جهازك لا يدعم العرض ثلاثي الأبعاد، لذلك يظهر الموقع العادي.'},
- en:{set:'Settings',light:'Lighting Mode',day:'Day',night:'Night',world:'3D world',on:'On',off:'Browse normally',enter:'Enter the house',load:'Opening the village gates…',hint:'Scroll to walk through the village',skip:'Skip the walk',back:'Back to the village',empty:'Coming soon',emptyP:'No works are shown in this house yet. You can order a design of your own now.',order:'Order a design',walk:'Scroll to walk past the works',more:'Next hall',prev:'Previous hall',hall:'Hall',drag:'Drag to turn · scroll to come closer',near:'Scroll to come closer',det:'Full details',house:'Houses',no:'This device cannot show the 3D world, so you see the normal site.'}};
+const X={ar:{set:'الإعدادات',world:'العالم ثلاثي الأبعاد',on:'تشغيل',off:'تصفح عادي',enter:'ادخل البيت',load:'نفتح لك أبواب القرية…',hint:'مرّر لتمشي في القرية',skip:'تخطَّ الجولة',back:'العودة إلى القرية',empty:'قريباً',emptyP:'لم نعرض أعمالاً في هذا البيت بعد. يمكنك طلب تصميم خاص بك الآن.',order:'اطلب تصميماً',walk:'مرّر لتتجول بين المعروضات',more:'القاعة التالية',prev:'القاعة السابقة',hall:'القاعة',drag:'اسحب لتدوير المنتج · مرّر لتقترب',near:'مرّر لتقترب من اللوحة',det:'كل التفاصيل',house:'البيوت',no:'جهازك لا يدعم العرض ثلاثي الأبعاد، لذلك يظهر الموقع العادي.'},
+ en:{set:'Settings',world:'3D world',on:'On',off:'Browse normally',enter:'Enter the house',load:'Opening the village gates…',hint:'Scroll to walk through the village',skip:'Skip the walk',back:'Back to the village',empty:'Coming soon',emptyP:'No works are shown in this house yet. You can order a design of your own now.',order:'Order a design',walk:'Scroll to walk past the works',more:'Next hall',prev:'Previous hall',hall:'Hall',drag:'Drag to turn · scroll to come closer',near:'Scroll to come closer',det:'Full details',house:'Houses',no:'This device cannot show the 3D world, so you see the normal site.'}};
 const L=()=>typeof lang!=='undefined'&&lang==='en'?'en':'ar',x=k=>X[L()][k];
 
 /* ---------- can this device run it, and does the visitor want it ---------- */
 function capable(){const p=LS.get('kyubi_world');if(p==='off')return'off';const c=D.createElement('canvas'),g=c.getContext('webgl2',{failIfMajorPerformanceCaveat:p!=='on'});if(!g)return'no';const lose=g.getExtension('WEBGL_lose_context');lose&&lose.loseContext();
   if(p!=='on'&&((navigator.connection&&navigator.connection.saveData)||(navigator.deviceMemory&&navigator.deviceMemory<2)))return'off';return'yes'}
 const can=capable();let active=can==='yes',world=null,loading=null,failed=false;
-let light=LS.get('kyubi_light')==='day'?'day':'night';
+try{localStorage.removeItem('kyubi_light')}catch(e){} // left by the old day / night switch
 const rm=()=>R.classList.contains('rm')||(!LS.get('kyubi_motion')&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-R.classList.toggle('w3',active);R.dataset.light=light;
+R.classList.toggle('w3',active);
 
 /* ---------- layers behind and above the page ---------- */
 const stage=el('div','w3-stage'),canvas=el('canvas'),poster=el('div','w3-poster'),scrim=el('div','w3-scrim'),labels=el('div','w3-labels');canvas.id='w3';stage.setAttribute('aria-hidden','true');stage.append(poster,canvas);if(active){B.prepend(stage,scrim);B.append(labels)}
-const setPoster=()=>{poster.style.backgroundImage=`url("${BASE}poster_${light}${mobile?'_s':''}.webp")`};if(active)setPoster();
+if(active)poster.style.backgroundImage=`url("${BASE}poster${mobile?'_s':''}.webp")`;
 
 /* ---------- where we are ---------- */
 const hash=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return''}};
@@ -100,7 +100,7 @@ function fail(e){if(failed)return;failed=true;console.warn('kyubi world:',e&&e.m
 function off(){active=false;R.classList.remove('w3','w3-in','w3-ready');world&&world.stop();[stage,scrim,labels,nav,track].forEach(n=>n&&n.remove());track=nav=null;D.querySelectorAll('.w3-page,.w3-hint').forEach(n=>n.remove());D.getElementById('prod').classList.remove('w3-has');world=null;D.dispatchEvent(new Event('kyubi:world-off'));panel()}
 async function boot(){if(!active||loading)return;loading=1;homeParts();pageParts();onScroll();const t=el('div','w3-load',x('load'));B.append(t);
   try{const m=await import(new URL('kyubi-world3d.js',SRC).href);if(D.fonts&&D.fonts.load)await Promise.race([D.fonts.load('600 40px Cinzel'),new Promise(r=>setTimeout(r,1500))]);
-    const w=await m.createWorld({canvas,base:BASE,mobile,night:light==='night',reduced:rm(),onLabels:drawLabels,onLost:()=>fail('graphics context lost'),onSlow:()=>{if(LS.get('kyubi_world')!=='on')fail('too slow on this device')}});
+    const w=await m.createWorld({canvas,base:BASE,mobile,reduced:rm(),onLabels:drawLabels,onLost:()=>fail('graphics context lost'),onSlow:()=>{if(LS.get('kyubi_world')!=='on')fail('too slow on this device')}});
     if(!active){w.stop();return}world=w;w.resize(innerWidth,bigH());await sync(true);if(!world)return;R.classList.add('w3-ready');hallSig=where().place==='hall'?JSON.stringify(view(I.find(p=>p.id===where().id)||{})):'';onScroll()}catch(e){fail(e)}finally{t.remove()}}
 const probe=el('div','w3-lvh');B.append(probe);const bigH=()=>Math.max(innerHeight,mobile?probe.offsetHeight:0);
 let vw=innerWidth,vh=innerHeight;addEventListener('resize',()=>{if(mobile&&innerWidth===vw&&Math.abs(innerHeight-vh)<170)return;vw=innerWidth;vh=innerHeight;if(world){world.resize(innerWidth,bigH());if(rm())world.still()}later()});
@@ -110,23 +110,18 @@ let prevPlace=where().place;addEventListener('hashchange',()=>{if(!active)return
   if(w.place==='village'&&was!=='village'&&(h==='top'||h==='')&&fromHome){fromHome=false;const y=homeY;setTimeout(()=>{R.style.scrollBehavior='auto';scrollTo(0,y);R.style.scrollBehavior='';onScroll()},60)}else later()});
 {const v=D.getElementById('prod');if(v)new MutationObserver(()=>{const w=where();if((w.place==='room'||w.place==='hall')&&active&&!v.querySelector(':scope>.w3-page')){pageParts();later()}
   const m=D.getElementById('mainimg');if(m&&!m.dataset.w3){m.dataset.w3=1;new MutationObserver(()=>world&&world.image(m.src)).observe(m,{attributes:true,attributeFilter:['src']})}}).observe(v,{childList:true})}
-if(typeof window.render==='function'){const r0=window.render;window.render=function(){const v=r0.apply(this,arguments);try{refresh();panel();syncAccount()}catch(e){console.warn('kyubi world:',e)}return v}}
+if(typeof window.render==='function'){const r0=window.render;window.render=function(){const v=r0.apply(this,arguments);try{refresh();panel()}catch(e){console.warn('kyubi world:',e)}return v}}
 let wasRm=rm();new MutationObserver(()=>{const r=rm();if(r!==wasRm){wasRm=r;world&&world.reduce(r);onScroll()}}).observe(R,{attributes:true,attributeFilter:['class']});
 
-/* ---------- settings: lighting and world ---------- */
-const sun='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',moon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2z"/></svg>';
+/* ---------- settings ---------- */
 const gear=el('button','hbtn w3-gear','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/></svg>');gear.type='button';gear.setAttribute('aria-expanded','false');gear.setAttribute('aria-controls','w3-set');
 const box=el('div','w3-set');box.id='w3-set';box.hidden=true;box.setAttribute('role','dialog');{const h=D.querySelector('.hact');h&&h.insertBefore(gear,D.getElementById('lang'));B.append(box)}
 function panel(){gear.title=x('set');gear.setAttribute('aria-label',x('set'));box.setAttribute('aria-label',x('set'));const b=(g,v,on,h,dis)=>`<button type="button" data-${g}="${v}" aria-pressed="${on}"${dis?' disabled':''}>${h}</button>`;
-  box.innerHTML=`<h4>${x('light')}</h4><div class="seg">${b('l','day',light==='day',sun+x('day'),!active)}${b('l','night',light==='night',moon+x('night'),!active)}</div><h4>${x('world')}</h4><div class="seg">${b('w','on',active,x('on'),can==='no'||failed)}${b('w','off',!active,x('off'))}</div>${can==='no'||failed?`<p>${x('no')}</p>`:''}`}
+  box.innerHTML=`<h4>${x('world')}</h4><div class="seg">${b('w','on',active,x('on'),can==='no'||failed)}${b('w','off',!active,x('off'))}</div>${can==='no'||failed?`<p>${x('no')}</p>`:''}`}
 const open=o=>{box.hidden=!o;gear.setAttribute('aria-expanded',String(o));if(o){const r=gear.getBoundingClientRect(),w=box.offsetWidth;box.style.left=clamp(r.left+r.width/2-w/2,10,innerWidth-w-10)+'px';box.style.top=r.bottom+10+'px'}};
 gear.onclick=()=>open(box.hidden);D.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target)&&!gear.contains(e.target))open(false)});D.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){open(false);gear.focus()}});
-box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const g=b.dataset;if(g.l)setLight(g.l,true);if(g.w&&(g.w==='on')!==active){LS.set('kyubi_world',g.w);location.reload();return}const k=g.l?'l':'w',v=g.l||g.w;panel();const n=box.querySelector(`[data-${k}="${v}"]`);n&&n.focus()});
-function setLight(v,mine){if(v!=='day'&&v!=='night'||v===light)return;light=v;R.dataset.light=v;LS.set('kyubi_light',v);world?world.light(v==='night'):setPoster();if(mine)saveAccount()}
-/* signed-in members: the choice follows the account (kept in their own profile document) */
-let acct='';async function saveAccount(){try{if(typeof db==='undefined'||!db||!ME.id||PF.light===light)return;acct=ME.id;await db.doc('profiles/'+ME.id).set({...PF,light,at:PF.at||Date.now()})}catch(e){console.info('kyubi: lighting is saved on this device only')}}
-function syncAccount(){if(typeof ME==='undefined'||!ME.id){acct='';return}if(acct===ME.id||!PF||!PF.light)return;acct=ME.id;if(PF.light!==light){setLight(PF.light);panel()}}
-panel();window.kyubiWorld={get on(){return active},get light(){return light},setLight:v=>{setLight(v,true);panel()},get _w(){return world}};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const g=b.dataset;if(g.w&&(g.w==='on')!==active){LS.set('kyubi_world',g.w);location.reload();return}panel();const n=box.querySelector(`[data-w="${g.w}"]`);n&&n.focus()});
+panel();window.kyubiWorld={get on(){return active},get _w(){return world}};
 const ready=()=>new Promise(r=>{const t=Date.now(),f=()=>!R.classList.contains('ld')||Date.now()-t>6000?setTimeout(r,250):setTimeout(f,120);f()}); // let the loading screen finish first
 const go=()=>ready().then(()=>('requestIdleCallback'in window)?requestIdleCallback(boot,{timeout:900}):setTimeout(boot,200));
 if(active){homeParts();pageParts();onScroll();if(D.readyState==='complete')go();else addEventListener('load',go,{once:true})}

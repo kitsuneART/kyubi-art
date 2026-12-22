@@ -108,7 +108,8 @@ begin
       then raise exception 'invalid review'; end if;
     end loop;
   elsif new.path like 'profiles/%' then
-    if exists(select 1 from jsonb_object_keys(new.data) x where x not in ('nick','bio','favs','at'))
+    if exists(select 1 from jsonb_object_keys(new.data) x where x not in ('nick','bio','favs','at','light'))
+       or (new.data ? 'light' and (jsonb_typeof(new.data->'light') <> 'string' or new.data->>'light' not in ('day','night')))
        or (new.data ? 'nick' and (jsonb_typeof(new.data->'nick') <> 'string' or char_length(new.data->>'nick') > 40))
        or (new.data ? 'bio' and (jsonb_typeof(new.data->'bio') <> 'string' or char_length(new.data->>'bio') > 300))
        or (new.data ? 'at' and jsonb_typeof(new.data->'at') <> 'number')
@@ -145,9 +146,9 @@ do $$ begin
 end $$;
 
 -- ---------- images: public to view, only the owner uploads ----------
--- raster images only (no SVG: an SVG can carry scripts), at most 8 MB each
+-- raster images only (no SVG: an SVG can carry scripts), plus product 3D models (.glb); at most 25 MB each
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('images', 'images', true, 8388608, array['image/png','image/jpeg','image/webp','image/gif','image/avif'])
+values ('images', 'images', true, 26214400, array['image/png','image/jpeg','image/webp','image/gif','image/avif','model/gltf-binary'])
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 drop policy if exists images_read on storage.objects;
 drop policy if exists images_admin_insert on storage.objects;

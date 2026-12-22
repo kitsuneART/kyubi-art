@@ -14,6 +14,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,k)=>a+(b-a)*k,rnd=(a,b)=>a+Math.ran
 const MQ=matchMedia('(prefers-reduced-motion: reduce)'),COARSE=matchMedia('(pointer: coarse)');
 const KEY='kyubi_motion',store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
 
+const W3=()=>R.classList.contains('w3'); // the 3D village (js/kyubi-world.js) is running
 R.classList.add('ks'); // hero layout for the scene (CSS), applied before first paint to avoid a layout jump
 
 /* ---------- canvases ---------- */
@@ -176,7 +177,7 @@ function loop(now){
   if(el<target)return; // ~60fps on desktop in the hero, ~30fps on phones and behind content
   last=now;const dt=Math.min(el/1000,.06);t+=dt;frames++;
   const a=st.prog>.95;if(a!==amb){amb=a;sizeScene()}
-  update(dt);const t0=performance.now();
+  update(dt);if(W3())return;const t0=performance.now(); // the 3D world draws the backdrop instead
   if(terrain)terrain.render(dt,tstate());
   if(!retired){renderScene();drawP()}
   cost=cost*.95+(performance.now()-t0)*.05;
@@ -192,7 +193,7 @@ function still(){ // reduced motion: the background, calm and still
   const y=scrollY,onPage=D.body.classList.contains('pp'),pr=onPage?1:clamp(y/heroH(),0,1);
   Object.assign(st,{prog:pr,dim:lerp(1,mobile?.16:.24,clamp((pr-.15)/.7,0,1)),mx:0,my:0,ml:0,ts:0});
   {const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(el)el.style.scale='';st.ls=st.lsSet=1}
-  t=0;fade=1;if(terrain)terrain.render(0,tstate());if(!retired)renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
+  t=0;fade=1;if(W3())return;if(terrain)terrain.render(0,tstate());if(!retired)renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 let stillQ=false;const stillSoon=()=>{if(stillQ)return;stillQ=true;requestAnimationFrame(()=>{stillQ=false;if(reduced)still()})};
 
 function resize(e){
@@ -209,7 +210,7 @@ function resize(e){
 /* ---------- 3D wireframe terrain: loaded after the page, replaces this shader when it runs ---------- */
 const tstate=()=>({mx:st.mx,my:st.my,prog:st.prog,dim:st.dim,ts:st.ts,fade:1,amb});
 function loadTerrain(){
-  if(!gl)return; // no WebGL here: keep the light fallback
+  if(!gl||W3())return; // no WebGL here: keep the light fallback
   import(new URL('kyubi-terrain.js',SRC).href).then(m=>{
     let tr;try{tr=m.createTerrain({mobile,portrait,W,H,red:RED})}catch(e){console.warn('kyubi terrain:',e);return}
     const c=tr.canvas;c.id='kterrain';c.setAttribute('aria-hidden','true');sc.after(c);
@@ -256,7 +257,8 @@ addEventListener('resize',e=>{resize(e);showBtn()});
 D.addEventListener('visibilitychange',()=>D.hidden?stop():start());
 
 /* ---------- boot ---------- */
-sprites();readRed();initGL();resize();
+sprites();readRed();if(!W3())initGL();resize();
+D.addEventListener('kyubi:world-off',()=>{initGL();resize();if(reduced)still();later()},{once:true}); // the 3D world could not run: this backdrop takes over
 const saved=store.get();reduced=saved?saved==='reduce':MQ.matches;
 apply();showBtn();
 if(D.readyState==='complete')later();else addEventListener('load',later,{once:true});

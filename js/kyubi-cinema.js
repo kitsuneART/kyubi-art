@@ -105,7 +105,7 @@ function frame(now){
   const k=1-Math.exp(-dt*3.2);KEYS.forEach(n=>cur[n]=lerp(cur[n],tgt[n],k));
   box.style.setProperty('--lx',(cur.lx*100).toFixed(2)+'%');box.style.setProperty('--ly',(cur.ly*100).toFixed(2)+'%');
   box.style.setProperty('--li',cur.li.toFixed(3));box.style.setProperty('--fog',cur.fog.toFixed(3));
-  draw(dt);
+  if(!D.documentElement.classList.contains('w3'))draw(dt); // the 3D world has its own sparks and mist
   if(!D.hidden&&!still())raf=requestAnimationFrame(frame);
 }
 function kick(){if(!raf&&!D.hidden&&!still()){last=0;raf=requestAnimationFrame(frame)}}

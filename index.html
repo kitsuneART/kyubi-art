@@ -6,7 +6,7 @@
      Content-Security-Policy: scripts only from this site (plus the exact loading-screen script, by its hash), data only
      from this site and the Supabase project, no plugins, no frames, no <base> hijacking. If you change the Supabase
      project in js/config.js, or edit the inline loading-screen script, update this line too (see SECURITY.md). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l+XrWoacrEO+uxg8qgpHCt2KH04aY/WjwRQuFMPfrGg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://taufxhssnagzjjfabqlo.supabase.co wss://taufxhssnagzjjfabqlo.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-l+XrWoacrEO+uxg8qgpHCt2KH04aY/WjwRQuFMPfrGg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: https://taufxhssnagzjjfabqlo.supabase.co wss://taufxhssnagzjjfabqlo.supabase.co; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="js/kyubi-guard.js"></script>
 <title>KYUBI ART</title>
@@ -15,6 +15,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;500;700;900&family=Cinzel:wght@500;800&family=Cormorant+Garamond:wght@500;600&family=Reem+Kufi:wght@500;700&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/world.css">
 </head>
 <body>
 <div id="kl" role="status" aria-label="Loading KYUBI ART"><div class="kl-st"><div class="kl-rays"></div><div class="kl-glow"></div><div class="kl-pt"></div><div class="kl-coin"><div class="kl-f kl-a"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div><div class="kl-f kl-b"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div></div></div><div class="kl-nm">KYUBI ART</div></div>
@@ -93,6 +94,7 @@ if(!still)requestAnimationFrame(f);else set();
 <div><label>الوصف (عربي)</label><textarea id="pda" rows="3"></textarea></div><div><label>Description (English)</label><textarea id="pde" rows="3"></textarea></div>
 <div><label>Category</label><select id="pcat"></select></div><div><label>Price (empty = ask)</label><input id="ppr"></div><div><label>Stock qty (empty = not tracked)</label><input id="pqty" inputmode="numeric"></div><div><label>Keywords (ar/en, comma)</label><input id="pkw"></div></div>
 <label>Images (tap a thumbnail to remove)</label><input id="pim" type="file" accept="image/*" multiple><div class="pth" id="pth"></div>
+<label>3D model, optional (.glb, up to 25 MB): lets visitors turn the product 360°</label><input id="pglb" type="file" accept=".glb,model/gltf-binary"><div class="note" id="pglbs"></div>
 <label><input type="checkbox" id="pnew" style="margin:0 6px">New</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">Latest</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">Pin to home</label><br><br>
 <button class="btn r sm" type="submit">Save item</button> <button class="btn sm" type="button" id="pcancel">Clear</button></form>
 <h3 style="margin-top:26px">Items</h3><div id="plist"></div></div>
@@ -113,6 +115,7 @@ if(!still)requestAnimationFrame(f);else set();
 <script src="js/kyubi-auth.js"></script>
 <script src="js/claude-shim.js"></script>
 <script src="js/app.js"></script>
+<script src="js/kyubi-world.js"></script>
 <script src="js/kyubi-scene.js"></script>
 <script src="js/kyubi-cinema.js"></script>
 </body>

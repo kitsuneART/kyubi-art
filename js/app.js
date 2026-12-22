@@ -71,11 +71,17 @@ async function upl(f,max){const A=await claude.use('assets');if(!A)throw Error('
 $('sLogo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st('Uploading…');DR.site.logo=await upl(f,0);await saveS()}catch(x){st('Error: '+(x.message||x.code))}};
 const th=()=>{$('pth').innerHTML=imgs.map((u,i)=>`<img src="${su(u)}" data-i="${i}" alt="">`).join('')};
 $('pth').onclick=e=>{const i=e.target.dataset.i;if(i!=null){imgs.splice(+i,1);th()}};
+// optional 3D model of a product (a .glb file, shown in the product hall)
+const gu=u=>/^https:\/\/[^\s"'<>]+$/i.test(u||'')||/^data:model\/gltf-binary;base64,[a-z0-9+\/=]+$/i.test(u||'')?u:'';let pGlb='';
+const setGlb=u=>{pGlb=gu(u);$('pglbs').innerHTML=pGlb?'3D model added ✓ <button type="button" class="btn sm" data-on="noGlb">Remove model</button>':''};window.noGlb=()=>setGlb('');
+$('pglb').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>25*1048576)throw Error('The file is larger than 25 MB');const h=new DataView(await f.slice(0,20).arrayBuffer());if(h.byteLength<20||h.getUint32(0,true)!=0x46546C67||h.getUint32(4,true)!=2)throw Error('Not a .glb (glTF 2) file');
+const j=JSON.parse(await f.slice(20,20+h.getUint32(12,true)).text()),bad=(j.extensionsRequired||[]).filter(x=>/draco|meshopt|basisu/i.test(x));if(bad.length)throw Error('Export the .glb without compression ('+bad.join(', ')+')');
+st('Uploading…');const A=await claude.use('assets');if(!A)throw Error('Uploads unavailable');setGlb((await A.upload(new Blob([f],{type:'model/gltf-binary'}))).url);st('Model uploaded ✓ — now press Save item')}catch(x){const m=x.message||x.code||'';st('Error: '+(/mime|size/i.test(m)?m+' — run backend/update-2026-12-village.sql once in Supabase':m))}};
 $('pim').onchange=async e=>{try{st('Uploading…');for(const f of e.target.files)imgs.push(await upl(f,1400));th();st('Uploaded ✓ — now press Save item')}catch(x){st('Error: '+(x.message||x.code))}e.target.value=''};
-function clr(){$('pf').reset();$('pid').value='';imgs=[];th();$('ptitle').textContent='Add item'}$('pcancel').onclick=clr;
-$('pf').onsubmit=async e=>{e.preventDefault();const id=$('pid').value||'i'+Date.now().toString(36),o=DR.items.find(p=>p.id==id),d={na:$('pna').value,ne:$('pne').value,da:$('pda').value,de:$('pde').value,price:$('ppr').value.trim(),qty:$('pqty').value.trim()===''?'':Math.max(0,parseInt($('pqty').value)||0),kw:$('pkw').value.trim(),cat:$('pcat').value,isNew:$('pnew').checked,show:$('pshow').checked,latest:$('plat').checked,pin:$('ppin').checked,imgs,ord:o&&o.ord||Date.now()};
+function clr(){$('pf').reset();$('pid').value='';imgs=[];th();setGlb('');$('ptitle').textContent='Add item'}$('pcancel').onclick=clr;
+$('pf').onsubmit=async e=>{e.preventDefault();const id=$('pid').value||'i'+Date.now().toString(36),o=DR.items.find(p=>p.id==id),d={na:$('pna').value,ne:$('pne').value,da:$('pda').value,de:$('pde').value,price:$('ppr').value.trim(),qty:$('pqty').value.trim()===''?'':Math.max(0,parseInt($('pqty').value)||0),kw:$('pkw').value.trim(),cat:$('pcat').value,isNew:$('pnew').checked,show:$('pshow').checked,latest:$('plat').checked,pin:$('ppin').checked,imgs,glb:pGlb,ord:o&&o.ord||Date.now()};
 if(!d.na&&!d.ne)return;{const i=DR.items.findIndex(p=>p.id==id);i<0?DR.items.unshift({id,...d}):DR.items[i]={id,...d};await saveDR('Saved to draft ✓');clr()}};
-window.ed=id=>{const p=DR.items.find(x=>x.id==id);$('pid').value=id;$('pna').value=p.na||'';$('pne').value=p.ne||'';$('pda').value=p.da||'';$('pde').value=p.de||'';$('ppr').value=p.price||'';$('pqty').value=p.qty===''||p.qty==null?'':p.qty;$('pkw').value=p.kw||'';$('pcat').value=p.cat||'3d';$('pnew').checked=!!p.isNew;$('pshow').checked=p.show!==false;$('plat').checked=p.latest!==false;$('ppin').checked=!!p.pin;imgs=[...(p.imgs||[])];th();$('ptitle').textContent='Edit item';$('pf').scrollIntoView()};
+window.ed=id=>{const p=DR.items.find(x=>x.id==id);$('pid').value=id;$('pna').value=p.na||'';$('pne').value=p.ne||'';$('pda').value=p.da||'';$('pde').value=p.de||'';$('ppr').value=p.price||'';$('pqty').value=p.qty===''||p.qty==null?'':p.qty;$('pkw').value=p.kw||'';$('pcat').value=p.cat||'3d';$('pnew').checked=!!p.isNew;$('pshow').checked=p.show!==false;$('plat').checked=p.latest!==false;$('ppin').checked=!!p.pin;imgs=[...(p.imgs||[])];th();setGlb(p.glb);$('ptitle').textContent='Edit item';$('pf').scrollIntoView()};
 window.dl=async(id,b)=>{if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='Sure?';return}DR.items=DR.items.filter(x=>x.id!=id);await saveDR('Saved to draft ✓')};
 const SEC=[['cats','Categories'],['new','New'],['custom','Custom designs'],['about','About'],['contact','Contact']];
 function design(){const r=document.documentElement.style,c=S.col||{};
@@ -240,7 +246,7 @@ if(isA){db.doc('draft/state').onSnapshot(s=>{if(s.exists){hasDraft=true;const d=
 render()}catch(e){}})();
 
 /* buttons inside admin/preview panels (no inline onclick: keeps the Content-Security-Policy strict) */
-{const ACT={publish:()=>publish(),pvOn:()=>pvOn(),exitPv:()=>exitPv(),applyD:()=>applyD(),dsc:()=>dsc(),ed:b=>ed(b.dataset.a),dl:b=>dl(b.dataset.a,b),apBtn:b=>apBtn(b,b.dataset.a=='1'),restore:b=>restore(+b.dataset.a,b)};
+{const ACT={noGlb:()=>noGlb(),publish:()=>publish(),pvOn:()=>pvOn(),exitPv:()=>exitPv(),applyD:()=>applyD(),dsc:()=>dsc(),ed:b=>ed(b.dataset.a),dl:b=>dl(b.dataset.a,b),apBtn:b=>apBtn(b,b.dataset.a=='1'),restore:b=>restore(+b.dataset.a,b)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-on]');if(!b||!ACT[b.dataset.on])return;ACT[b.dataset.on](b)});
 // profile photo that fails to load: hide it (Google photos can expire)
 document.addEventListener('error',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('pav'))e.target.style.visibility='hidden'},true);

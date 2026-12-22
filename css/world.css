@@ -1,0 +1,37 @@
+/* 3D world: layers, the walk, house and hall overlays, settings panel. Everything is scoped to html.w3 except the settings. */
+.w3-stage,.w3-scrim{position:fixed;inset:0;height:100lvh;pointer-events:none}.w3-stage{z-index:-2;background:#050303}.w3-scrim{z-index:-1;background:#070505;opacity:0}
+.w3-lvh{position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none}
+#w3,.w3-poster,.w3-fade{position:absolute;inset:0;width:100%;height:100%;display:block}.w3-poster{background:#050303 center/cover no-repeat}#w3{opacity:0;transition:opacity 1.4s}html.w3-ready #w3{opacity:1}.w3-fade{background:#030202;opacity:0;pointer-events:none}html:not(.w3-ready) .w3-fade{display:none}
+html.w3 #kscene,html.w3 #kbg,html.w3 #kterrain,html.w3 #kcine,html.w3 .hero>.par,html.w3 .hero>#petals,html.w3 .hero>.kj,html.w3 .hero:after{display:none!important}
+html.w3 .hero{background:none;min-height:100svh}
+/* text over the scene: soft shade behind the hero words so they stay readable by day and by night */
+html.w3 .hero>.wrap{opacity:calc(1 - var(--w3p,0)*1.25)}
+html.w3 .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(62% 52% at 50% 52%,rgba(6,3,4,.62),rgba(6,3,4,.28) 55%,transparent 78%);opacity:calc(1 - var(--w3p,0));pointer-events:none}
+html.w3 .hero p{color:#efe6de;text-shadow:0 1px 10px rgba(0,0,0,.85)}html.w3 .hero .sub{text-shadow:0 1px 10px rgba(0,0,0,.9)}html.w3 .hero .btn:not(.r){background:rgba(8,5,6,.5)}
+.w3-hint{position:absolute;bottom:26px;inset-inline:0;text-align:center;font-size:14px;color:#efe6de;text-shadow:0 1px 8px #000;opacity:calc(1 - var(--w3p,0)*2)}.w3-hint:after{content:"";display:block;width:1px;height:26px;margin:8px auto 0;background:linear-gradient(#e33,transparent)}
+.w3-track{height:620vh;position:relative}@media(max-width:760px){.w3-track{height:520vh}}html.rm .w3-track{height:0}
+html:not(.w3) .w3-track,html:not(.w3) .w3-nav{display:none}
+/* houses along the side of the walk */
+.w3-nav{position:fixed;inset-inline-end:18px;top:50%;translate:0 -50%;z-index:6;display:flex;flex-direction:column;gap:4px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}html.w3-in body:not(.pp) .w3-nav{opacity:1;visibility:visible}
+.w3-nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:36px;padding-inline:6px;color:#f3ebe3;font-size:13px;text-shadow:0 1px 6px #000,0 0 14px #000}.w3-nav i{order:2;width:9px;height:9px;border:1px solid #f3ebe3;rotate:45deg;background:rgba(0,0,0,.45);transition:.3s;flex:none}.w3-nav .on i{background:#e0202e;border-color:#ff8a7a;scale:1.35}.w3-nav span{opacity:0;transition:opacity .25s}.w3-nav:hover span,.w3-nav .on span,.w3-nav button:focus-visible span{opacity:1}.w3-nav button:focus-visible{outline:2px solid #ff8a7a;border-radius:4px}.w3-nav .sk i{border-radius:50%;scale:.7}
+@media(max-width:760px){.w3-nav{inset-inline-end:4px}.w3-nav span{display:none}.w3-nav button{min-width:36px}.w3-nav button i{margin-inline:auto}}
+/* floating names */
+.w3-labels{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}.w3-lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;font:inherit;color:#fff;background:rgba(10,5,6,.74);border:1px solid rgba(224,60,60,.55);border-radius:3px;padding:9px 18px 8px;display:grid;gap:1px;text-align:center;will-change:transform;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.45)}.w3-lb b{font-size:17px;font-weight:700}.w3-lb small{font-size:12.5px;color:#f0c9a8}.w3-lb:hover,.w3-lb:focus-visible{background:rgba(120,14,22,.88);outline:none;border-color:#ff8a7a}.w3-lb.room{padding:7px 14px;max-width:240px}.w3-lb.room b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+/* inside a house and in the product hall */
+.w3-page{position:relative;height:calc(150vh + var(--n,1)*34vh);touch-action:pan-y}.w3-page[data-place=hall]{height:230vh;cursor:grab}.w3-page[data-place=hall]:active{cursor:grabbing}.w3-page.one{height:210vh}html.rm .w3-page{height:100vh}
+.w3-stick{position:sticky;top:0;height:100svh;pointer-events:none;overflow:hidden}.w3-stick a,.w3-stick button{pointer-events:auto}
+.w3-title{position:absolute;inset-inline-start:max(24px,calc(50vw - 560px));bottom:13vh;max-width:min(400px,80vw);color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.85)}.w3-title:before{content:"";position:absolute;inset:-50px -90px;z-index:-1;background:radial-gradient(closest-side,rgba(5,2,3,.66),transparent)}
+.w3-page[data-place=room] .w3-title{top:88px;bottom:auto}.w3-title h1{font-size:clamp(26px,3.6vw,46px);line-height:1.25;margin:8px 0 6px;overflow-wrap:anywhere}.w3-title p{color:#e9ddd2;margin:0 0 12px;max-width:34ch}.w3-title p:empty{display:none}.w3-back{color:#f2c9ae;font-size:14px;text-decoration:none;display:inline-block;padding:6px 0}.w3-back:before{content:"←";margin-inline-end:8px}html[dir=rtl] .w3-back:before{content:"→"}.w3-back:hover{color:#fff}
+.w3-price{font-size:22px;margin:4px 0 10px}.w3-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.w3-act .btn:not(.r),.w3-pager .btn:not(.r){background:rgba(8,5,6,.6)}.w3-pager{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}.w3-pager b{color:#f2c9ae;font-size:18px}.w3-pager button:disabled{opacity:.35;cursor:default}
+.w3-foot{position:absolute;bottom:26px;inset-inline:0;text-align:center;font-size:13.5px;color:#e9ddd2;text-shadow:0 1px 8px #000}
+html.w3 #prod.w3-has>.wrap{position:relative}@media(max-width:760px){.w3-page[data-place=hall] .w3-title{bottom:70px;inset-inline:20px;max-width:none}.w3-page[data-place=room] .w3-title{top:76px;inset-inline-start:20px}.w3-title h1{font-size:25px}.w3-act{margin-top:10px}}
+.w3-load{position:fixed;bottom:22px;inset-inline-start:22px;z-index:7;font-size:13px;color:#efe6de;background:rgba(8,5,6,.72);padding:8px 16px;border-inline-start:2px solid #c1121f;pointer-events:none}html.ld .w3-load{display:none}
+/* settings */
+.w3-set{position:fixed;z-index:30;width:270px;max-width:calc(100vw - 20px);background:rgba(12,8,9,.96);border:1px solid rgba(193,18,31,.5);border-radius:6px;padding:16px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6);color:#efe6de}.w3-set[hidden]{display:none}.w3-set h4{margin:0 0 8px;font-size:14px;font-weight:700}.w3-set .seg+h4{margin-top:18px}.w3-set p{font-size:12.5px;color:#bdb1a8;margin:10px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.18);border-radius:4px;overflow:hidden}.seg button{font:inherit;font-size:14px;color:#cfc4bb;background:none;border:0;padding:10px 8px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}.seg button[aria-pressed=true]{background:#a3121e;color:#fff}.seg button:focus-visible{outline:2px solid #ff8a7a;outline-offset:-3px}.seg button:disabled{opacity:.4;cursor:default}.seg svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html.w3 #mot{z-index:6}
+@media(max-width:400px){.hact .hbtn{width:32px}}
+/* the logo leaves room for the village on the first screen */
+html.w3 .hero .logoimg{width:min(82vw,56svh,460px)}
+/* the scene behind can be bright (day) or red (night): keep the bar and the small red words readable */
+html.w3 header,html.w3 header.sc{background:rgba(9,6,7,.8)}html.w3 .nav nav a{color:#e9e0d8}html.w3 .hero .sub{color:#ffd9c9}

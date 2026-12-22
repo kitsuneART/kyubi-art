@@ -122,7 +122,7 @@ const db={
 /* ---------- assets: owner uploads images to Storage ---------- */
 const assets={async upload(blob){
   const sb=await client();
-  const ext=(blob.type&&blob.type.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
+  const ext=blob.type==='model/gltf-binary'?'glb':(blob.type&&blob.type.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
   const path=`u/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}.${ext}`;
   const{error}=await sb.storage.from('images').upload(path,blob,{contentType:blob.type||undefined,cacheControl:'31536000',upsert:false});if(error)throw error;
   return{url:sb.storage.from('images').getPublicUrl(path).data.publicUrl};

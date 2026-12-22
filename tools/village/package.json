@@ -1,0 +1,10 @@
+{
+  "name": "kyubi-village",
+  "private": true,
+  "type": "module",
+  "description": "Builds js/kyubi-world3d.js (the 3D village, galleries and product hall) from src/",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=../../js/kyubi-world3d.js"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "gsap": "3.15.1", "three": "0.187.0" }
+}

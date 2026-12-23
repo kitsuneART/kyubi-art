@@ -3,10 +3,15 @@ The site uses the finished files in `js/kyubi-world3d.js` and `assets/world/`. Y
 
 **Code** (`src/`): `npm install && npm run build` writes `js/kyubi-world3d.js`.
 
-**Models and light** (Python with `bpy`, Blender as a module; `KYU_TEX` = folder with the source textures, `KYU_OUT` = output folder):
-1. `village.py export` and `rooms.py export` write the `.glb` models.
-2. `village.py bake <land|build> <size> <samples>` and `rooms.py bake <room> <size> <samples>` compute the night light maps (`lm_*.npy`).
-3. The maps are saved as square-root encoded WebP with their scale in `lm.json`.
-4. Models go through `gltf-transform quantize` (14 bit) and `gzip -9`, saved as `.glbz`.
+| File | What it does |
+| --- | --- |
+| `main.js` | the engine the page talks to: camera, scrolling, fades, film look, slower devices |
+| `village.js`, `sky.js`, `water.js` | the village, the night sky with the moon and its shadows, the mirror pond |
+| `rooms.js`, `hall.js`, `show.js` | galleries, product hall, and how a product is framed or placed on its stand |
+| `mat.js` | materials: photographed surfaces, computed lamp light, live moonlight |
+| `flock.js` | plants, stones and roof tiles: what is out of view or far away costs little |
+| `load.js` | reads the packed `.bin` files |
+
+**Models and light**: see `../realism/README.md`. `land.py` holds the layout of the village (path, houses).
 
 **Tests** (from the repository root): `node tools/village/test/world.test.mjs`

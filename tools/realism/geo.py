@@ -19,11 +19,23 @@ fbm = lambda p, s=1., o=4, seed=0: sum(noise(p, s * 2 ** k, seed + k) * .5 ** k 
 ROWS = {'hinoki': (0, [0, 158, 314, 473, 630, 785, 943, 1104, 1258, 1416, 1576, 1730, 1891, 2047], 1.89), 'weathered': (1, [124, 344, 573, 806, 1032, 1262, 1493, 1724, 1947], 2.), 'darkplank': (0, [115, 330, 551, 778, 1022, 1256, 1483, 1705, 1932], 2.), 'cedar': (1, [7, 152, 298, 443, 588, 733, 880, 1029, 1176, 1321, 1474, 1620, 1765, 1907], 1.6)}
 SCALE = dict(timber=.62, plaster=2., clay=2., stone=2., granite=1.1, tile=1., tatami=1.8, moss=3., gravel=2.25, paper=1., glass=1., black=1., red=1., wall=1.9, bamboo=1., cloth=1., rock=2., lamp=1.)
 
+XF = []         # where the piece under construction stands: a stack of (rotation, position)
+AREA = [1.]     # how much light-map detail the piece deserves
+INST = {}       # repeated pieces (roof tiles, lanterns, plants ...): model name -> list of (3x3, position, tint)
+class at:       # with at(pos, yaw): ... builds in local coordinates
+    def __init__(s, p, yaw=0.): c, q = np.cos(yaw), np.sin(yaw); s.m = (np.array([[c, -q, 0], [q, c, 0], [0, 0, 1.]]), np.asarray(p, float))
+    def __enter__(s): R, t = XF[-1] if XF else (np.eye(3), np.zeros(3)); XF.append((R @ s.m[0], R @ s.m[1] + t))
+    def __exit__(s, *a): XF.pop()
+def world(p): return np.asarray(p, float) if not XF else XF[-1][0] @ np.asarray(p, float) + XF[-1][1]
+def inst(name, M, p, tn=1.):
+    M = np.asarray(M, float); R = XF[-1][0] if XF else np.eye(3); INST.setdefault(name, []).append((R @ M, world(p), np.ones(3) * tn))
 class Group:
     """pieces of one material; lm=True pieces get a place in the light map, the others store light per vertex"""
-    def __init__(s): s.p, s.n, s.t, s.u, s.c, s.f, s.ch, s.k = [], [], [], [], [], [], [], 0
+    def __init__(s): s.p, s.n, s.t, s.u, s.c, s.f, s.ch, s.w, s.k = [], [], [], [], [], [], [], [], 0
     def add(s, P, N, T, F, U=None, wh=None, tint=1.):  # U: chart coordinates in metres
-        P = np.asarray(P, float); s.p.append(P); s.n.append(np.asarray(N, float)); s.t.append(np.asarray(T, float)); s.f.append(np.asarray(F, int) + s.k)
+        P = np.asarray(P, float); N = np.asarray(N, float); at = P.mean(0)
+        if XF: R, t = XF[-1]; P = P @ R.T + t; N = N @ R.T
+        s.w.append((AREA[0], at)); s.p.append(P); s.n.append(N); s.t.append(np.asarray(T, float)); s.f.append(np.asarray(F, int) + s.k)
         c = np.ones((len(P), 3)) * np.asarray(tint); s.c.append(c); s.ch.append((s.k, len(P), wh)); s.u.append(np.zeros((len(P), 2)) if U is None else np.asarray(U, float)); s.k += len(P)
     def arrays(s): return dict(p=np.concatenate(s.p), n=np.concatenate(s.n), t=np.concatenate(s.t), c=np.concatenate(s.c), u=np.concatenate(s.u), f=np.concatenate(s.f))
 class Scene(dict):

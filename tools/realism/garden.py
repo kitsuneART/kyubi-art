@@ -35,10 +35,10 @@ def flags():
         for r, z in zip(rings, dz): q = p + dr * (R * r)[:, None]; P.append(np.c_[q, height(q[:, 0], q[:, 1]) * 0 + float(height(p[0], p[1])) + .055 + z + (q - p) @ tl])
         P = np.concatenate(P); m = 72; F = np.array([[j * m + k, j * m + (k + 1) % m, (j + 1) * m + (k + 1) % m] for j in range(8) for k in range(m)] + [[j * m + k, (j + 1) * m + (k + 1) % m, (j + 1) * m + k] for j in range(8) for k in range(m)]); P[:, 2] += fbm(np.c_[P[:, :2], np.full(len(P), i * 5.1)], 5, 4) * .010 * (np.repeat(rings, m) < .99); N = smooth(P, F); N *= np.sign(N[:, 2].sum()); N[:m] = V(0, 0, 1); sk = np.repeat([0, 0, 0, 0, 0, 0, .01, .025, .07], m)[:, None]; U = P[:, :2] - p + np.tile(dr, (9, 1)) * sk; U -= U.min(0); wh = U.max(0); an = rng.random() * 6.3; T = (P[:, :2] - p + np.tile(dr, (9, 1)) * sk) @ np.array([[np.cos(an), np.sin(an)], [-np.sin(an), np.cos(an)]]) / 1.3 + rng.random(2); G['flag'].add(P, N, T, fix(P, N, F), U, tuple(wh), tint(.2, .05))
 # ---------- scanned models
-CACHE = {}
+CACHE = {}; BRANCH = [.3, 14000] if LITE else [.5, 34000]
 def load(n, tri=None, keep=1., grow=1., solid=0):
     """read a scanned glTF as numpy pieces; tri = triangle budget for solid scans, keep/grow = thin out leaves but enlarge them"""
-    k = (n, tri, keep)
+    k = (n, tri, keep, *BRANCH)
     if k in CACHE: return CACHE[k]
     old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{PH}/m/{n}/{n}.gltf'); obs = [o for o in bpy.data.objects if o not in old]; out = []
     for o in [o for o in obs if o.type == 'MESH']:
@@ -48,7 +48,7 @@ def load(n, tri=None, keep=1., grow=1., solid=0):
             t = T[mi == s]
             if not len(t): continue
             key = np.c_[vi[t.ravel()], np.round(uv[t.ravel()] * 4096)].astype('i8'); _, ix, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); l = t.ravel()[ix]; F = inv.reshape(-1, 3); P = co[vi[l]]; N = nz2(no[l] @ M[:3, :3].T); U = uv[l]; mat = sl.material; im = next((x.image for x in mat.node_tree.nodes if x.type == 'TEX_IMAGE' and ('diff' in x.image.name or 'col' in x.image.name.lower() or 'alb' in x.image.name)), None); leaf = mat.node_tree.nodes['Principled BSDF'].inputs['Alpha'].is_linked or 'leaf' in mat.name.lower() or 'leaves' in mat.name.lower()
-            if n == 'jacaranda_tree' and 'branches' in mat.name: P, N, U, F = thin(P, N, U, F, vi[l], .3 if LITE else .5, 1., 1200); P, N, U, F = dec(P, U, F, 14000 if LITE else 34000)
+            if n == 'jacaranda_tree' and 'branches' in mat.name: P, N, U, F = thin(P, N, U, F, vi[l], BRANCH[0], 1., 1200); P, N, U, F = dec(P, U, F, BRANCH[1])
             elif solid and not mat.name.split('.')[0].endswith(('leaves', 'twigs')) and len(F) > solid: P, N, U, F = dec(P, U, F, solid)
             elif keep < 1 and len(F) > 3000: P, N, U, F = thin(P, N, U, F, vi[l], keep, grow)
             out.append((mat.name.split('.')[0], P, N, U, F, leaf, o.name.split('.')[0])); TEXOF[mat.name.split('.')[0]] = (n, bpy.path.abspath(im.filepath) if im else None, leaf)
@@ -61,7 +61,7 @@ def thin(P, N, U, F, vid, keep, grow, whole=400):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     v = vid[F]; n = vid.max() + 1; e = np.r_[v[:, :2], v[:, 1:]]; k, lab = cc(coo_matrix((np.ones(len(e)), e.T), (n, n)), directed=False); L = lab[v[:, 0]]; cnt = np.bincount(L, minlength=k); big = cnt > whole; r = np.random.default_rng(4).random(k); ok = big | (r < keep); f = F[ok[L]]; l = lab[vid]; c = np.zeros((k, 3)); w = np.bincount(l, minlength=k); [np.add.at(c[:, i], l, P[:, i]) for i in range(3)]; c /= np.maximum(w, 1)[:, None]; P = np.where(big[l][:, None], P, c[l] + (P - c[l]) * grow); u, inv = np.unique(f, return_inverse=True); return P[u], N[u], U[u], inv.reshape(-1, 3)
 def furnish():  # scanned things in the room
-    FL = HO.FL; put(load('small_wooden_table_01'), V(-.42, 1.75, FL + .002), V(1.15, 1.15, .62), 0, V(.62, .5, .42)); A = np.concatenate([q[1] for q in CACHE[('small_wooden_table_01', None, 1.)]]); z = FL + (A[:, 2].max() - A[:, 2].min()) * .62; put(load('tea_set_01', 9000), V(-.42, 1.75, z), 1., .5, 1.); put(load('ceramic_vase_03'), V(.12, 4.02, FL + .116), .8, 0, V(.8, .8, .8))
+    FL = HO.FL; put(load('small_wooden_table_01'), V(-.42, 1.75, FL + .002), V(1.15, 1.15, .62), 0, V(.62, .5, .42)); A = np.concatenate([q[1] for q in load('small_wooden_table_01')]); z = FL + (A[:, 2].max() - A[:, 2].min()) * .62; put(load('tea_set_01', 9000), V(-.42, 1.75, z), 1., .5, 1.); put(load('ceramic_vase_03'), V(.12, 4.02, FL + .116), .8, 0, V(.8, .8, .8))
 def put(parts, pos, s=1., yaw=0., tn=1., leaftn=None, pick=None, centre=True, tilt=0., sink=0.):
     P0 = [q for q in parts if pick is None or q[6] == pick]; A = np.concatenate([q[1] for q in P0]); lo, hi = A.min(0), A.max(0); c = V((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]) if centre else V(0, 0, 0); R = np.array(mu.Euler((tilt, tilt * .6, yaw)).to_matrix()); s = np.broadcast_to(s, 3)
     for m, P, N, U, F, leaf, _ in P0: PLANTS[m].add(((P - c) * s) @ R.T + pos - V(0, 0, sink), nz2(N / s @ R.T), U, F, None, None, np.asarray(tn) if np.ndim(tn) else tn * tint(.08, .02) * (leaftn if leaf and leaftn is not None else 1.))

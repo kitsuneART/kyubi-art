@@ -3,7 +3,13 @@ from geo import *
 FL, X0, D, EN = .52, 3.64, 5.46, .95                       # floor height, half width, depth, engawa depth
 EX, YF, YB = X0 + 1.02, -EN - .78, D + .92; YC, HD = (YF + YB) / 2, (YB - YF) / 2; DG = 1.55; XG = EX - DG + .42  # eaves, half depth, hip depth, verge
 ZE = 2.92; H = lambda d: ZE + .40 * d + .068 * d * d
-def lift(u, U, d): return .30 * np.clip((np.abs(u) / U - .4) / .6, 0, 1.05) ** 2.3 * np.clip(1 - d / 2.6, 0, 1) ** 1.6
+def setup(bays=4, depth=5.46, en=.95, ze=2.92, over=1.02, front=.78, back=.92, dg=1.55, fl=.52, hip=False, rise=.30, half=None):
+    """size of the next house: number of 1.82 m bays, depth, eaves; hip=True ends in a point or a skirt roof instead of a gable"""
+    global FL, X0, D, EN, EX, YF, YB, YC, HD, DG, XG, ZE, UP
+    FL, X0, D, EN, ZE, UP = fl, half or bays * .91, depth, en, ze, rise; EX, YF, YB = X0 + over, -EN - front, D + back; YC, HD = (YF + YB) / 2, (YB - YF) / 2; DG = dg; XG = EX - DG + (0 if hip else .42)
+UP = .30
+INSTANCED = [False]  # True: roof tiles become repeated pieces instead of unique geometry
+def lift(u, U, d): return UP * np.clip((np.abs(u) / U - .4) / .6, 0, 1.05) ** 2.3 * np.clip(1 - d / 2.6, 0, 1) ** 1.6
 def surf(side, u, d, off=0.):  # a point on a roof slope: u along the eave, d inward (plan), off along the normal
     u, d = np.asarray(u, float), np.asarray(d, float); U = EX if side in 'fb' else HD; z = H(d) + lift(u, U, d); g = .40 + .136 * d; k = 1 / np.sqrt(1 + g * g); dd = d - off * g * k; z = z + off * k
     if side == 'f': return np.stack([u, YF + dd, z], -1)
@@ -20,6 +26,12 @@ def tiles(side, dmax, tw=.262, ex=.215):
         for c in range(-m, m):
             a, b = c * tw, (c + 1) * tw
             if a > w0 + .02 or b < -w0 - .02: continue
+            if INSTANCED[0]:
+                wm = float(width(side, (d0 + d1) / 2)); l, h2 = max(a, -wm), min(b, wm)
+                if h2 - l < .3 * tw: continue
+                j = rng.normal(0, [.0022, .0016, .0035], 3); p = surf(side, l + j[0], d0, .021 + .012 + j[1]); q = surf(side, l + j[0] - j[2], d1, .002 + .012 + j[1]); x = surf(side, l + .05, (d0 + d1) / 2) - surf(side, l, (d0 + d1) / 2); x = nz(x); y = q - p; z = nz(np.cross(x, y)); age = np.clip(1 + fbm(world(p)[None], .7, 3)[0] * .28, .6, 1.4); inst('tile', np.stack([x * (h2 - l) / .262, y / (.215 * 1.18), z], -1), p, tint(.17, .035) * age)
+                if r == 0 and h2 - l > .9 * tw: o3 = np.array({'f': (0, -1, 0), 'b': (0, 1, 0), 'l': (-1, 0, 0), 'r': (1, 0, 0)}[side], float); inst('tilecap', np.stack([nz(np.cross([0, 0, 1], o3)), o3, V(0, 0, 1)], -1), surf(side, l + .84 * tw, 0, .012) + o3 * .004, tint(.1))
+                continue
             j = rng.normal(0, [.0022, .0016, .0035], 3); rows = []; hh = PZ + .012 + j[1]
             for d, w, o, sk in ((d1, w1, .002, j[2]), ((d0 + d1) / 2, (w0 + w1) / 2, .013, 0), (d0 + .004, w0, .024, -j[2]), (d0, w0, .021, -j[2])):
                 u = np.clip(a + S * tw + j[0] + sk, -w, w); rows.append(surf(side, u, np.full(Q, d), hh + o))
@@ -49,7 +61,7 @@ def ridge(pts, layers, w, rt, step=.27, gap=.0):  # stacked flat tiles and a rou
         for k, r in ((0, rt + .008), (.1, rt + .008), (.13, rt), (1, rt - .004)): e = np.cos(an)[:, None] * s + np.sin(an)[:, None] * up; P.append(p + (q - p) * k + V(0, 0, z) + e * r); N.append(e)
         P, N = np.concatenate(P), np.concatenate(N); F = np.array([[j * M + i2 + x for x in y] for j in range(3) for i2 in range(M - 1) for y in ((0, 1, M + 1), (0, M + 1, M))]); G['tile'].add(P, N, np.stack([np.tile(an * rt, 4), np.repeat([0, .03, .04, .3], M)], -1) + rng.random(2), fix(P, N, F), None, None, tint(.15, .03))
 def oni(c, ax, s=1.):  # ridge-end ornament: a relief plate with a boss and curling shoulders
-    n = 26 if LITE else 44; g = np.linspace(-1, 1, n); X, Y = np.meshgrid(g, g); X, Y = X.ravel(), Y.ravel(); R = np.hypot(X, Y - .05); top = 1.0 - .55 * np.abs(X) ** 1.6 + .10 * np.cos(X * 9); half = .62 + .30 * np.clip(-(Y + .1), 0, 1) ** 1.2 + .07 * np.sin(Y * 8); ed = np.minimum((top - 0 - Y) * .9, (half - np.abs(X))); z = .05 * np.clip(ed / .07, 0, 1) ** .5
+    n = 26 if LITE or INSTANCED[0] else 44; g = np.linspace(-1, 1, n); X, Y = np.meshgrid(g, g); X, Y = X.ravel(), Y.ravel(); R = np.hypot(X, Y - .05); top = 1.0 - .55 * np.abs(X) ** 1.6 + .10 * np.cos(X * 9); half = .62 + .30 * np.clip(-(Y + .1), 0, 1) ** 1.2 + .07 * np.sin(Y * 8); ed = np.minimum((top - 0 - Y) * .9, (half - np.abs(X))); z = .05 * np.clip(ed / .07, 0, 1) ** .5
     z += .055 * np.exp(-(R / .3) ** 6) * (1 + .25 * np.cos(np.arctan2(Y - .05, X) * 3 + R * 14)); z += .018 * (np.abs(R - .43) < .05); 
     for sx in (-1, 1): q = np.hypot(X - sx * .62, Y + .62); z += .035 * np.exp(-(q / .27) ** 4) * (.65 + .35 * np.cos(np.arctan2(Y + .62, (X - sx * .62) * sx) + q * 26))
     ax = nz(np.asarray(ax, float)); sd = nz(np.cross([0, 0, 1], ax)); k = ed > -.045; ids = np.full(n * n, -1); ids[k] = np.arange(k.sum()); q = np.minimum(1, np.where(ed < 0, 0, 1)); P = c + s * (.2 * X[:, None] * sd + .23 * Y[:, None] * V(0, 0, 1)) + ax * (z * s * q - .02 * (1 - q))[:, None]; F = [[j * n + i + x for x in y] for j in range(n - 1) for i in range(n - 1) for y in ((0, 1, n + 1), (0, n + 1, n))]; F = ids[np.array(F)]; F = F[(F >= 0).all(1)]; P = P[k]; N = smooth(P, F); N *= np.sign((N @ ax).sum()); G['tile'].add(P, N, P[:, [0, 2]] + P[:, [1, 1]], fix(P, N, F), None, None, 1.05)

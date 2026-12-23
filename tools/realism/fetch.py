@@ -5,7 +5,7 @@ get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, heade
 def save(j):
     u, p = j
     if not os.path.exists(p): os.makedirs(os.path.dirname(p), exist_ok=True); b = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300).read(); open(p + '.t', 'wb').write(b); os.rename(p + '.t', p)
-MODELS = {k: '1k' for k in ('jacaranda_tree', 'island_tree_02', 'searsia_lucida', 'fern_02', 'grass_medium_01', 'tea_set_01', 'ceramic_vase_03', 'small_wooden_table_01', 'shrub_04')} | {k: '2k' for k in ('rock_moss_set_01', 'rock_moss_set_02')}
+MODELS = {k: '1k' for k in ('jacaranda_tree', 'island_tree_02', 'searsia_lucida', 'fern_02', 'grass_medium_01', 'tea_set_01', 'ceramic_vase_03', 'small_wooden_table_01', 'shrub_04', 'fir_sapling_medium', 'pine_sapling_medium', 'wooden_bucket_01')} | {k: '2k' for k in ('rock_moss_set_01', 'rock_moss_set_02')}
 TEX = ['japanese_cedar_planks', 'hinoki_planks', 'japanese_stone_wall', 'dark_wooden_planks', 'weathered_planks', 'fine_grained_wood', 'clay_plaster', 'rock_surface', 'gravel_floor', 'tatami_mat', 'concrete_moss', 'grey_plaster_03']
 SKY = ['kloofendal_48d_partly_cloudy_puresky', 'qwantani_moonrise_puresky']
 def plan(a):

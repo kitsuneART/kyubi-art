@@ -1,0 +1,70 @@
+/* KYUBI ART: the gallery. One central gallery for every work: home spotlight, categories, gallery page, product page. */
+:root{--soft:#bdb3aa;--hair:rgba(184,149,74,.28)}
+.lead,.hero p{color:var(--soft);font-weight:400}
+
+/* a work on the wall: dark mat, thin gold frame, light from above */
+.card .ph,.big,.spot .ph{border:1px solid var(--hair);border-radius:2px;background:radial-gradient(90% 60% at 50% 0%,#241a1a,#0c0809 75%)}
+.cb h3{font-size:23px;line-height:1.3}.cb small{min-height:0;color:var(--gold);letter-spacing:.04em;font-size:12px;font-weight:600}
+.price{font-family:'Cinzel','Cairo',serif;color:#fff;font-size:15px}
+.tag{z-index:2;font-weight:700;border-radius:2px}
+#galGrid .card .ph:before{content:none}#galGrid .card:nth-child(even){margin-top:0}.brand .hk{white-space:nowrap}.hero .sub{color:var(--gold2)}
+#newGrid,.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:44px 26px}
+
+/* home: the newest work in the spotlight */
+#newGrid .spot{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,70px);margin-bottom:12px;overflow:visible;cursor:auto}
+.spot .ph{display:block;aspect-ratio:1/1}.spot .cb{padding:0}.spot .tag{position:static;display:inline-block;margin-bottom:16px}
+.spot h3{font-size:clamp(32px,4.4vw,54px);line-height:1.15;margin:8px 0 14px}.spot small{font-size:14px}
+.spot p{color:var(--soft);font-weight:400;font-size:17px;max-width:46ch;margin:0 0 18px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.spot .price{font-size:22px;margin:0 0 24px}.spot .mt{margin:-12px 0 20px}.spot .mt:empty{display:none}
+html[dir=rtl] .spot .price,html[dir=rtl] .price{font-family:'Cairo',sans-serif}
+
+/* home: categories, each opening its part of the same gallery */
+#cats{padding:clamp(60px,9vw,110px) 0}
+#catTiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.tile{min-height:320px;display:flex;align-items:flex-end;padding:0;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:linear-gradient(180deg,#1b1213,#0a0607)}
+.tile:hover{border:1px solid var(--red)}
+.tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.tile:hover>img{transform:scale(1.06)}
+.tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,3,3,.92));pointer-events:none}
+.tile.nop:after{background:radial-gradient(70% 45% at 50% 0%,color-mix(in srgb,var(--red) 26%,transparent),transparent)}
+.tile .cb{position:relative;z-index:1;width:100%;padding:22px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.tile h3{font-size:25px;margin:0}.tile small{color:var(--gold2);font-size:14px;white-space:nowrap;flex:none}
+
+/* gallery page */
+.gw{padding-top:clamp(30px,5vw,64px);padding-bottom:100px}.gh h2{margin-top:0}.gk{margin:0 0 6px;color:var(--gold);letter-spacing:.34em;font-size:12px;direction:ltr;text-align:start}html[dir=rtl] .gk{text-align:right}
+.gbar{position:sticky;top:60px;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;padding:12px 0;margin-bottom:38px;border-block:1px solid var(--hair);background:rgba(9,6,7,.93)}
+.gbar{box-shadow:0 0 0 100vmax rgba(9,6,7,.93);clip-path:inset(0 -100vmax)}
+.gts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.gts::-webkit-scrollbar{display:none}
+.gt{flex:none;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--soft);border-bottom:2px solid transparent;white-space:nowrap;transition:color .25s,border-color .25s}.gt b{font:600 12px 'Cairo',sans-serif;color:var(--gold);margin-inline-start:7px}
+.gt:hover{color:#fff}.gt.on{color:#fff;border-color:var(--red)}
+.gto{display:flex;gap:10px;flex:none}.gto input,.gto select{margin:0;height:42px;font-size:14px;border-color:rgba(255,255,255,.14);border-radius:2px;background:#0d090a}#gq{width:176px;max-width:none;margin:0}.gto select{width:auto}
+.gsec+.gsec{margin-top:74px}.gsh{display:flex;align-items:baseline;gap:14px;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.gsh h3{font:600 clamp(24px,3vw,34px)/1.2 'Cormorant Garamond','Reem Kufi',serif;margin:0}.gsh span{font:600 14px 'Cairo',sans-serif;color:var(--gold)}.gsh a{margin-inline-start:auto;font-size:14px;color:var(--soft)}.gsh a:hover{color:#fff}
+.empty{color:var(--soft);border:1px solid var(--hair);padding:60px 20px;background:rgba(12,8,9,.6)}.empty .btn{margin-top:18px}
+
+/* product page */
+.pgw{padding-top:26px;padding-bottom:90px}.crumb{display:flex;gap:10px;font-size:14px;color:var(--soft)}.crumb i{opacity:.4;font-style:normal}.crumb a:hover{color:#fff}
+.pg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(26px,5vw,64px);padding:22px 0 60px;align-items:start}
+.pgm{position:sticky;top:84px;min-width:0}.big{max-height:86vh;width:100%}.big img{min-height:0}
+.pnv{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,5,6,.75);color:#fff;font:400 24px/1 sans-serif;cursor:pointer}.pnv:hover{border-color:var(--red)}.pnv.pv{inset-inline-start:12px}.pnv.nx{inset-inline-end:12px}
+.th{gap:10px;margin-top:12px}.th img,.v3b{width:72px;height:72px;border:1px solid rgba(255,255,255,.14);border-radius:2px;opacity:.65;transition:opacity .25s,border-color .25s}.th img:hover,.th img.on{opacity:1}.th img.on{border-color:var(--gold)}
+.v3b{opacity:1;width:auto;min-width:72px;padding:0 12px;background:#0d090a;color:var(--gold2);font:600 14px 'Cinzel','Cairo',serif;cursor:pointer}.v3b:hover,.v3b.on{border-color:var(--red);color:#fff}
+.is3>img,.is3>.pnv{visibility:hidden}.big .v3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.big .v3:active{cursor:grabbing}.v3n{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;font:400 13px 'Cairo',sans-serif;color:var(--soft);pointer-events:none;white-space:nowrap}
+.pgi h2{font-size:clamp(32px,4.6vw,56px);line-height:1.2}.pgi>.price{font-size:26px;margin:18px 0 26px}.pgi h4{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:600}.pds{white-space:pre-line;font-weight:400;font-size:17px;color:#ddd5cd;margin:0 0 24px;overflow-wrap:anywhere}
+.pgi .mt br{display:none}.pgi .note{color:var(--soft);font-size:13.5px}.brand i{flex:none}
+.pdl{margin:0 0 18px;border-top:1px solid var(--hair)}.pdl div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid var(--hair)}.pdl dt{color:var(--soft)}.pdl dd{margin:0;font-weight:600}
+.pct{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 14px}.pct .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 24px}.pct .btn.r{flex:1 1 220px}.lnk{color:var(--soft);font-size:14.5px;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:5px}.lnk:hover{color:#fff}
+.rel{padding-top:20px}.rel .gg{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+
+/* settings panel (the motion switch lives here now) */
+#mot{display:none}
+#setp{position:fixed;z-index:30;width:270px;max-width:calc(100vw - 20px);background:rgba(12,8,9,.97);border:1px solid var(--hair);border-radius:4px;padding:16px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}#setp[hidden]{display:none}
+#setp h4{margin:0 0 8px;font-size:14px}#setp .seg+h4{margin-top:18px}.seg{display:flex;border:1px solid rgba(255,255,255,.16);border-radius:3px;overflow:hidden}.seg button{flex:1;padding:9px 6px;background:none;border:0;color:var(--soft);font:600 13.5px 'Cairo',sans-serif;cursor:pointer}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+
+@media(max-width:1100px){.gbar{flex-direction:column;align-items:stretch}.gts{margin-inline:-20px;padding-inline:20px}.gto input#gq{flex:1;width:auto;min-width:0}}
+@media(max-width:760px){
+ #newGrid .spot,.pg{grid-template-columns:minmax(0,1fr)}.pgm{position:relative;top:0}
+ #newGrid,.gg,.rel .gg{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.cb{padding-top:12px}.cb h3{font-size:18px}.spot h3{font-size:32px}
+ #catTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{min-height:210px}.tile .cb{padding:14px;flex-direction:column;gap:0}.tile h3{font-size:20px}
+ .gbar{position:static}.brand i{display:none}.gsec+.gsec{margin-top:54px}
+}

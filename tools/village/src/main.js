@@ -35,7 +35,7 @@ export async function createWorld({ canvas, base, mobile, reduced, onLabels, onE
     if (!still && S.place === 'village') { cam.position.y += Math.sin(U.time.value * .6) * .012; cam.position.x += Math.sin(U.time.value * .43) * .015 }
     cam.up.set(0, 1, 0); cam.lookAt(look); cam.rotateY(-S.mx * (S.place === 'hall' ? .05 : .11)); cam.rotateX(-S.my * .045); cam.updateMatrixWorld();
     if (S.place === 'village') { gl.info.reset(); village.update(cam, look) } else { gl.info.reset(); if (P.update(cam, dt, still)) gl.shadowMap.needsUpdate = true } gl.toneMappingExposure = P.exposure;
-    if (comp) { film.uniforms.toneMappingExposure.value = P.exposure; bloom.strength = S.place === 'village' ? .10 : .055; rp.scene = P.scene; comp.render(dt) } else gl.render(P.scene, cam); labels();
+    if (comp) { film.uniforms.toneMappingExposure.value = P.exposure; bloom.strength = S.place === 'village' ? .075 : .05; rp.scene = P.scene; comp.render(dt) } else gl.render(P.scene, cam); labels();
   }
   let slow = 0, cnt = 0, skip = 0; const tick = now => { raf = requestAnimationFrame(tick); const el = now - last; if (S.dim > .97 && ++skip % 4) return; if (mobile && el < 24) return; last = now; const dt = Math.min(.06, el / 1000); frame(dt); if (S.dim > .9 || busy) { slow = 0; return } slow = lerp(slow, el, .06); if (++cnt % 80 === 0 && slow > (mobile ? 46 : 27)) { if (q > .72) { q = Math.max(.7, q * .82); resize(S.w, S.h) } else if (bloom && bloom.enabled) bloom.enabled = false; else if (slow > 140) onSlow && onSlow() } };
   function start() { if (running || reduced) return; running = true; last = performance.now(); raf = requestAnimationFrame(tick) } function stop() { running = false; cancelAnimationFrame(raf) }

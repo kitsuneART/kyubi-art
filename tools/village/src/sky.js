@@ -4,7 +4,7 @@ import { NOISE } from './mat.js';
 export class Sky {
   constructor(scene, gl, mobile) {
     // the moon stands beside the logo on wide screens, above it on phones
-    const D = this.disc = new THREE.Vector3(...(mobile ? [.1, .40, -1] : [.5, .28, -1])).normalize(); this.gl = gl;
+    const D = this.disc = new THREE.Vector3(...(mobile ? [.1, .50, -1] : [.5, .28, -1])).normalize(); this.gl = gl;
     this.mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { disc: { value: D } },
       vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4( mat3( modelViewMatrix ) ) * vec4( position, 1. ); gl_Position = p.xyww; }',
       fragmentShader: `varying vec3 vD; uniform vec3 disc; ${NOISE}

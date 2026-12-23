@@ -15,7 +15,7 @@ def town(tier):
     D = K.load('town'); M, T = K.load('models'); B = Bin(); lite = tier == 'lo'
     for z in K.HOUSES: zone(B, z, D['zones'][z], lite)
     for z in K.MISC: zone(B, z, D['zones'][z], lite)
-    for a in D['ground'][tier]: [B.mesh('land', 'ground', c, True, far=.05) for _, c in slices(a)]
+    for a in D['ground'][tier]: [B.mesh('land', 'ground', c, True, far=.05, edge=True) for _, c in slices(a)]
     for l, t in enumerate(['lo'] if lite else ['hi', 'lo']):
         for a in D['flags'][t]: [B.mesh('land', 'flag', c, True, far=.02 if t == 'lo' else 0, strip=k, lod=l) for k, c in slices(a)]
     for n, L in M.items():

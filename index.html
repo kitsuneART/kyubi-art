@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;500;700;900&family=Cinzel:wght@500;800&family=Cormorant+Garamond:wght@500;600&family=Reem+Kufi:wght@500;700&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/stage.css">
 </head>
 <body>
 <div id="kl" role="status" aria-label="Loading KYUBI ART"><div class="kl-st"><div class="kl-rays"></div><div class="kl-glow"></div><div class="kl-pt"></div><div class="kl-coin"><div class="kl-f kl-a"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div><div class="kl-f kl-b"><div class="kl-band"></div><div class="kl-in"><span class="kl-tx" lang="ja" dir="ltr"><span>九</span><span>尾</span></span></div><div class="kl-sh"></div></div></div></div><div class="kl-nm">KYUBI ART</div></div>
@@ -93,8 +94,10 @@ if(!still)requestAnimationFrame(f);else set();
 <form id="pf"><input type="hidden" id="pid"><div class="two"><div><label>الاسم (عربي)</label><input id="pna"></div><div><label>Name (English)</label><input id="pne"></div>
 <div><label>الوصف (عربي)</label><textarea id="pda" rows="3"></textarea></div><div><label>Description (English)</label><textarea id="pde" rows="3"></textarea></div>
 <div><label>Category</label><select id="pcat"></select></div><div><label>Price (empty = ask)</label><input id="ppr"></div><div><label>Stock qty (empty = not tracked)</label><input id="pqty" inputmode="numeric"></div><div><label>Keywords (ar/en, comma)</label><input id="pkw"></div></div>
-<label>Images (tap a thumbnail to remove)</label><input id="pim" type="file" accept="image/*" multiple><div class="pth" id="pth"></div>
-<label>3D model, optional (.glb, up to 25 MB): lets visitors turn the product 360°</label><input id="pglb" type="file" accept=".glb,model/gltf-binary"><div class="note" id="pglbs"></div>
+<fieldset class="fx"><legend>صور المنتج · Photos</legend><label class="fxd" id="pimd">أضف صوراً<small>اختر عدة صور معاً أو اسحبها إلى هنا. الأفضل 2000 بكسل أو أكثر.</small><input id="pim" type="file" accept="image/*" multiple></label><div class="fxg" id="pth"></div><p class="note" id="pims" role="status"></p><p class="note">الصورة الأولى هي الرئيسية. رتّب بالسحب أو بالأسهم، و★ تجعل الصورة رئيسية.</p></fieldset>
+<fieldset class="fx"><legend>مجسم ثلاثي الأبعاد (اختياري) · 3D model</legend><label class="fxd" id="pglbd">أضف ملف المجسم<small>GLB أو GLTF (مع ملفاته) أو STL، حتى 25MB. بدونه يُعرض المنتج بالصور كالعادة.</small><input id="pglb" type="file" multiple></label><div class="fxv" id="pglbv" hidden></div>
+<div class="fxs" id="pstl" hidden><label>لون القطعة الحقيقي<br><input type="color" id="pcol" value="#9a9a9a"></label><label>السطح<br><select id="pfin"><option value="matte">مطفي</option><option value="gloss">لامع</option></select></label><button type="button" class="btn sm" data-turn="x">أدِر للأمام</button><button type="button" class="btn sm" data-turn="z">أدِر للجانب</button><button type="button" class="btn r sm" id="pconv">تحويل ورفع</button></div>
+<p class="note" id="pglbs" role="status"></p><div class="fxx" id="pglbx" hidden><button type="button" class="btn sm" data-x="see">معاينة المجسم</button><button type="button" class="btn sm" data-x="del">إزالة المجسم</button></div></fieldset><br>
 <label><input type="checkbox" id="pnew" style="margin:0 6px">New</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">Latest</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">Pin to home</label><br><br>
 <button class="btn r sm" type="submit">Save item</button> <button class="btn sm" type="button" id="pcancel">Clear</button></form>
 <h3 style="margin-top:26px">Items</h3><div id="plist"></div></div>
@@ -115,6 +118,8 @@ if(!still)requestAnimationFrame(f);else set();
 <script src="js/kyubi-auth.js"></script>
 <script src="js/claude-shim.js"></script>
 <script src="js/app.js"></script>
+<script src="js/kyubi-files.js"></script>
+<script src="js/kyubi-stage.js"></script>
 <script src="js/kyubi-gallery.js"></script>
 <script src="js/kyubi-scene.js"></script>
 <script src="js/kyubi-cinema.js"></script>

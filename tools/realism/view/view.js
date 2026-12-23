@@ -52,17 +52,18 @@ ${m.map ? 'diffuseColor *= texture2D( map, vMapUv );' : ''} diffuseColor.rgb *= 
       .replace('#include <normal_fragment_maps>', `${m.normalMap ? `vec3 mapN = vec3( nrT.xy * 2. - 1., 0. ); mapN.z = sqrt( saturate( 1. - dot( mapN.xy, mapN.xy ) ) ); mapN.xy *= normalScale; normal = normalize( tbn * mapN );` : ''} vec3 smoothN = nonPerturbedNormal; ${o.leaf ? 'normal = normalize( normal + uSun * .7 + uUp * .2 );' : ''}`)
       .replace('#include <lights_fragment_maps>', `
 bakeL = ${o.lm ? 'mix( cube( texture2D( lmN, vL ).rgb ) * uRN, cube( texture2D( lmD, vL ).rgb ) * uRD, uDay )' : 'mix( cube( vBN ) * uRN, cube( vBD ) * uRD, uDay )'};
-vec3 Ld = vec3( 0. ), lampS = vec3( 0. ); float warm = clamp( ( bakeL.r - bakeL.b * 1.25 ) / max( bakeL.r, 1e-4 ), 0., 1. );
-for ( int i = 0; i < 7; i ++ ) { vec3 d = uLamps[i].xyz + vViewPosition; float r2 = max( dot( d, d ), .02 ); vec3 l = d * inversesqrt( r2 ); Ld += l * uLamps[i].w / r2; ${o.leaf ? '' : `vec3 hh = normalize( l + geometryViewDir ); float a = max( material.roughness, .12 ); a *= a; float nh = saturate( dot( normal, hh ) ), dd = nh * nh * ( a * a - 1. ) + 1.; lampS += vec3( 1., .60, .32 ) * uLamps[i].w / r2 * a * a / ( 3.14 * dd * dd ) * saturate( dot( normal, l ) );`} }
-Ld = normalize( Ld + 1e-5 ); bakeL *= 1. + warm * 1.1 * ( 1. - uDay ); float bend = 1. + .75 * dot( normal - smoothN, uUp ) * ( 1. - warm ); bend *= mix( 1., clamp( ( dot( normal, Ld ) + .35 ) / ( max( dot( smoothN, Ld ), 0. ) + .35 ), .3, 1.9 ), warm * ( 1. - uDay ) );
-irradiance += bakeL * PI * max( bend, .15 );
+vec3 Ld = vec3( 0. ), lampS = vec3( 0. ), pool = vec3( 0. ); float outside = smoothstep( -.12, .05, vW.z ) * ( 1. - uDay ); float warm = clamp( ( bakeL.r - bakeL.b * 1.25 ) / max( bakeL.r, 1e-4 ), 0., 1. );
+for ( int i = 0; i < 7; i ++ ) { vec3 d = uLamps[i].xyz + vViewPosition; float r2 = max( dot( d, d ), .02 ); vec3 l = d * inversesqrt( r2 ); Ld += l * uLamps[i].w / r2; if ( i > 2 && i < 6 ) { float up = dot( l, uUp ); pool += vec3( 1., .54, .25 ) * ( i == 5 ? 1.5 * smoothstep( .93, .55, abs( up ) ) : .75 * smoothstep( .98, .8, abs( up ) ) ) / ( r2 + .12 ) * exp( -r2 * .045 ) * saturate( dot( normal, l ) * .85 + .15 ); } ${o.leaf ? '' : `vec3 hh = normalize( l + geometryViewDir ); float a = max( material.roughness, .12 ); a *= a; float nh = saturate( dot( normal, hh ) ), dd = nh * nh * ( a * a - 1. ) + 1.; lampS += vec3( 1., .60, .32 ) * uLamps[i].w / r2 * a * a / ( 3.14 * dd * dd ) * saturate( dot( normal, l ) );`} }
+Ld = normalize( Ld + 1e-5 ); bakeL *= 1. + mix( .55, 1.1, warm ) * ( 1. - uDay ); float bend = 1. + .75 * dot( normal - smoothN, uUp ) * ( 1. - warm ); bend *= mix( 1., clamp( ( dot( normal, Ld ) + .35 ) / ( max( dot( smoothN, Ld ), 0. ) + .35 ), .3, 1.9 ), warm * ( 1. - uDay ) );
+irradiance += bakeL * PI * max( bend, .15 ) + pool * outside;
 float lb = dot( bakeL, vec3( .3, .5, .2 ) ), occ = clamp( lb / mix( .035, .55, uDay ), 0., 1. );
 #ifdef USE_ENVMAP
 radiance += getIBLRadiance( geometryViewDir, normal, material.roughness ) * occ * occ * ( 1. - warm * .8 * ( 1. - uDay ) );
 #endif
 reflectedLight.directSpecular += lampS * .03 * ( 1. - uDay ) * smoothstep( .02, .3, lb * warm ) * 1.6;`)
       .replace('#include <emissivemap_fragment>', o.paper ? `float fib = .90 + .10 * vnoise( vW.xy * vec2( 90., 240. ) ) + .06 * vnoise( vW.xy * 24. ); float gl = 0.; vec3 q = -vViewPosition; for ( int i = 0; i < 3; i ++ ) { vec3 d = uLamps[i].xyz - q; gl += 1. / ( .8 + dot( d, d ) ); }
-totalEmissiveRadiance = vec3( 1., .60, .31 ) * ( .20 + gl * .75 ) * fib * ( 1. - uDay ) + vec3( 1., .95, .86 ) * ( gl_FrontFacing ? .05 : .75 ) * fib * uDay;` : o.lamp ? `float ed = pow( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), .55 ); totalEmissiveRadiance = vec3( 1., .56, .26 ) * mix( 1.4, 3.6, ed ) * ( .96 + .08 * vnoise( vW.xy * 160. ) ) * ( 1. - uDay ) * vT.r;` : '#include <emissivemap_fragment>')
+totalEmissiveRadiance = vec3( 1., .60, .31 ) * ( .20 + gl * .75 ) * fib * ( 1. - uDay ) + vec3( 1., .95, .86 ) * ( gl_FrontFacing ? .05 : .75 ) * fib * uDay;` : o.lamp ? `float ed = pow( abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), .55 ); totalEmissiveRadiance = vec3( 1., .56, .26 ) * mix( 1.4, 3.6, ed ) * ( .96 + .08 * vnoise( vW.xy * 160. ) ) * ( 1. - uDay ) * vT.r + vec3( 1., .95, .86 ) * .16 * uDay;` : '#include <emissivemap_fragment>')
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min( outgoingLight, vec3( 4. ) );\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => JSON.stringify([o.lm, !!o.leaf, !!o.paper, !!o.lamp, !!o.ground, !!m.map, !!m.normalMap]);
   return m;
@@ -89,7 +90,7 @@ gl_FragColor = vec4( mix( deep, min( r, vec3( 8. ) ), clamp( f * 1.25 + .06, 0.,
 #include <colorspace_fragment>
 }` };
 
-const VIEWS = { main: [[-7.4, 1.9, 10.4], [-.2, 1.72, .6], [-4.4, 2.0, 11.6], [-.7, 1.75, 1]], eng: [[-3.3, 1.55, 3.9], [.7, 1.35, 0]], wood: [[-3.05, 1.35, 1.75], [-2.4, 1.0, -.2]], stone: [[-1.7, .85, 5.1], [-.6, .12, 2.7]], roof: [[-5.6, 4.7, 4.5], [-2.7, 3.85, .6]], shoji: [[1.15, 1.45, 2.05], [.55, 1.32, 0]], water: [[.9, 2.35, 8.7], [4.1, -.1, 4.1]], room: [[-.55, 1.62, -.12], [-.38, .98, -4.2], [-.45, 1.62, -.1], [-.40, 1.0, -4.2], 58], lamp: [[4.35, 1.35, 5.1], [5.7, 1.05, 2.5]] };
+const VIEWS = { main: [[-7.4, 1.9, 10.4], [-.2, 1.72, .6], [-5.4, 2.1, 13.2], [-.4, 1.8, 1]], eng: [[-3.3, 1.55, 3.9], [.7, 1.35, 0]], wood: [[-3.05, 1.35, 1.75], [-2.4, 1.0, -.2]], stone: [[-1.7, .85, 5.1], [-.6, .12, 2.7]], roof: [[-5.6, 4.7, 4.5], [-2.7, 3.85, .6]], shoji: [[1.15, 1.45, 2.05], [.55, 1.32, 0]], water: [[.9, 2.35, 8.7], [4.1, -.1, 4.1]], room: [[-.55, 1.62, -.12], [-.38, .98, -4.2], [-.45, 1.62, -.1], [-.40, 1.0, -4.2], 58], lamp: [[4.35, 1.35, 5.1], [5.7, 1.05, 2.5]] };
 
 async function start() {
   const canvas = $('#c'), gl = new THREE.WebGLRenderer({ canvas, antialias: lite, powerPreference: 'high-performance' }); gl.toneMapping = THREE.CustomToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.info.autoReset = false;
@@ -106,7 +107,7 @@ async function start() {
     const name = o.material.name, part = o.userData.part, uv = o.userData.uv, key = name === 'ground' ? 'moss' : name, m = meta.mats[key]; if (!m) continue; const map = m.tex ? await T[m.tex + '.webp'] : null, nr = m.bump ? await T[m.tex + '_n.jpg'] : null;
     if (name === 'water2') { o.material = new THREE.MeshStandardMaterial({ color: 0x0a0f0c, roughness: .03, envMapIntensity: 1 }); scene.add(o); continue }
     if (name === 'glass') { o.material = new THREE.MeshPhysicalMaterial({ color: 0x0b0d0c, roughness: .04, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false }); scene.add(o); continue }
-    const two = m.leaf || ['paper', 'cloth', 'scroll'].includes(name), M = new THREE.MeshStandardMaterial({ map, normalMap: nr, roughness: m.rough, metalness: name === 'metal' ? .45 : 0, side: two ? THREE.DoubleSide : THREE.FrontSide }); M.shadowSide = THREE.DoubleSide; if (nr) M.normalScale.set(m.bump, -m.bump); if (m.leaf) { M.alphaTest = .42; M.alphaToCoverage = true }
+    const two = m.leaf || ['paper', 'cloth', 'scroll'].includes(name), M = new THREE.MeshStandardMaterial({ map, normalMap: nr, roughness: m.leaf ? .95 : m.rough, metalness: name === 'metal' ? .45 : 0, side: two ? THREE.DoubleSide : THREE.FrontSide }); M.shadowSide = THREE.DoubleSide; if (nr) M.normalScale.set(m.bump, -m.bump); if (m.leaf) { M.alphaTest = .42; M.alphaToCoverage = true }
     o.material = realistic(M, { lm: part === 'lm' ? 'atlas' : part === 'gr' ? 'ground' : null, uv, tint: name === 'scroll' ? [2, 2, 2] : m.color, leaf: m.leaf, paper: name === 'paper', lamp: name === 'lamp', ground: name === 'ground' ? { map: { value: await T['gravel_floor.webp'] }, nr: { value: await T['gravel_floor_n.jpg'] } } : null });
     o.receiveShadow = true; o.castShadow = !['lamp', 'glass', 'pebble', 'ground', 'tatami'].includes(name); if (m.leaf) o.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .42, side: THREE.DoubleSide, onBeforeCompile: s => { s.uniforms.uUV = { value: V(...uv) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uUV;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = uv * uUV.z + uUV.xy;') } });
     if (['grass_medium_01', 'pebble', 'hinoki', 'black', 'metal', 'tatami', 'cloth', 'tea_set_01'].includes(name)) hideMirror.push(o); o.frustumCulled = true; scene.add(o);
@@ -124,7 +125,7 @@ async function start() {
   function size() { W = innerWidth; H = innerHeight; gl.setPixelRatio(pr); gl.setSize(W, H, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(W, H) } cam.aspect = W / H; cam.fov = Math.max(vf, cam.aspect < .8 ? 58 : 42); cam.updateProjectionMatrix() }
   function light(d) {
     U.day.value = d * d * (3 - 2 * d); const s = d > .5 ? 1 : 0, f = Math.abs(d - .5) * 2, k = f * f; if (s !== side) { side = s; scene.environment = env[s]; sun.position.copy(s ? SUN : MOON).multiplyScalar(30).add(sun.target.position); sun.color.set(s ? 0xffe0bd : 0xb9c8ff); gl.shadowMap.needsUpdate = true }
-    sun.intensity = (s ? 9 : .85) * k; scene.environmentIntensity = k; expo = 1.55 + (1.02 - 1.55) * U.day.value; scene.fog.color.setRGB(.012 + .50 * U.day.value, .017 + .60 * U.day.value, .030 + .72 * U.day.value); scene.fog.density = .007 - .001 * U.day.value; if (bloom) { bloom.strength = .34 - .27 * U.day.value; bloom.threshold = 1 + U.day.value } halos.forEach(h => h.material.opacity = 1 - U.day.value);
+    sun.intensity = (s ? 9 : .85) * k; scene.environmentIntensity = k; expo = 1.55 + (1.02 - 1.55) * U.day.value; scene.fog.color.setRGB(.012 + .50 * U.day.value, .017 + .60 * U.day.value, .030 + .72 * U.day.value); scene.fog.density = .007 - .001 * U.day.value; if (bloom) { bloom.strength = .19 - .13 * U.day.value; bloom.threshold = 1 + U.day.value } halos.forEach(h => h.material.opacity = 1 - U.day.value);
   }
   const wv = V(0, 0, 0);
   function draw(dt) {

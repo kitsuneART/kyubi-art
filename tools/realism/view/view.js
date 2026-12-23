@@ -125,7 +125,7 @@ async function start() {
   function size() { W = innerWidth; H = innerHeight; gl.setPixelRatio(pr); gl.setSize(W, H, false); if (comp) { comp.setPixelRatio(pr); comp.setSize(W, H) } cam.aspect = W / H; cam.fov = Math.max(vf, cam.aspect < .8 ? 58 : 42); cam.updateProjectionMatrix() }
   function light(d) {
     U.day.value = d * d * (3 - 2 * d); const s = d > .5 ? 1 : 0, f = Math.abs(d - .5) * 2, k = f * f; if (s !== side) { side = s; scene.environment = env[s]; sun.position.copy(s ? SUN : MOON).multiplyScalar(30).add(sun.target.position); sun.color.set(s ? 0xffe0bd : 0xb9c8ff); gl.shadowMap.needsUpdate = true }
-    sun.intensity = (s ? 9 : .85) * k; scene.environmentIntensity = k; expo = 1.55 + (1.02 - 1.55) * U.day.value; scene.fog.color.setRGB(.012 + .50 * U.day.value, .017 + .60 * U.day.value, .030 + .72 * U.day.value); scene.fog.density = .007 - .001 * U.day.value; if (bloom) { bloom.strength = .19 - .13 * U.day.value; bloom.threshold = 1 + U.day.value } halos.forEach(h => h.material.opacity = 1 - U.day.value);
+    sun.intensity = (s ? 9 : .85) * k; scene.environmentIntensity = k; expo = 1.55 + (1.02 - 1.55) * U.day.value; scene.fog.color.setRGB(.012 + .50 * U.day.value, .017 + .60 * U.day.value, .030 + .72 * U.day.value); scene.fog.density = .007 - .001 * U.day.value; if (bloom) { bloom.strength = .13 - .07 * U.day.value; bloom.threshold = 1 + U.day.value } halos.forEach(h => h.material.opacity = 1 - U.day.value);
   }
   const wv = V(0, 0, 0);
   function draw(dt) {

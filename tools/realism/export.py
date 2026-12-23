@@ -56,7 +56,9 @@ if 'tex' in DO:
         t, c, r, bp = b.MATS[n]; meta['mats'][n] = dict(tex=t, color=c, rough=r, bump=bp)
         if t and t not in done: done.add(t); pair(t, f'{PH}/t/{t}_d.jpg', f'{PH}/t/{t}_n.jpg', f'{PH}/t/{t}_r.jpg', hi=2048 if t in big else 1024)
     Image.open(f'{PH}/t/scroll_d.jpg').save(f'{OUT}/hi/scroll.webp', quality=88); Image.open(f'{PH}/t/scroll_d.jpg').resize((256, 725)).save(f'{OUT}/lo/scroll.webp', quality=85); meta['mats']['scroll']['tex'] = 'scroll'; meta['mats']['scroll']['color'] = (1, 1, 1)
+    plants = {n for n, p in M if p == 'plant'}
     for n, (k, d, leaf) in T.items():
+        if n not in plants: continue
         a = [x for x in glob.glob(f'{PH}/m/{k}/*alpha*.png')] if leaf else []; ng = glob.glob(d.replace('_diff_', '_nor_gl_')); rg = glob.glob(d.replace('_diff_', '_rough_')); key = os.path.basename(d).split('_diff')[0] + ('_a' if a else ''); solid = not leaf; meta['mats'][n] = dict(tex=key, color=(1, 1, 1), rough=.62 if leaf else .85, bump=1. if ng and solid else 0, leaf=bool(leaf and a))
         if key not in done: done.add(key); pair(key, d, ng[0] if ng and solid else None, rg[0] if rg else None, a[0] if a else None, hi=1024)
     json.dump(meta, open(OUT + '/scene.json', 'w')); print('textures', {q: round(sum(os.path.getsize(f) for f in glob.glob(f'{OUT}/{q}/*') if 'house' not in f) / 1e6, 1) for q in ('hi', 'lo')}, flush=True)

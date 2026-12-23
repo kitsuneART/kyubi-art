@@ -1,0 +1,10 @@
+{
+  "name": "kyubi-viewer",
+  "private": true,
+  "type": "module",
+  "description": "Builds js/kyubi-viewer.js (the 360° product model viewer) from src/",
+  "scripts": {
+    "build": "esbuild src/viewer.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=../../js/kyubi-viewer.js"
+  },
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.187.0" }
+}

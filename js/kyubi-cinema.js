@@ -61,9 +61,10 @@ function images(){seen.forEach(c=>{const r=c.getBoundingClientRect();const v=cla
 /* ---------- headings: word by word reveal (rebuilt whenever the site redraws a text) ---------- */
 function split(h){
   const tx=h.textContent;if(h.dataset.kw===tx&&h.querySelector('.kw'))return;
-  const w=tx.split(/(\s+)/);h.textContent='';let n=0;
-  w.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){h.append(p);return}const o=D.createElement('span'),i=D.createElement('span');o.className='kw';i.textContent=p;o.style.setProperty('--i',n++);o.append(i);h.append(o)});
-  h.dataset.kw=tx;h.classList.add('kx');
+  // Latin words stay together in Arabic, otherwise their order would flip
+  const w=(R.dir==='rtl'?tx.replace(/([A-Za-z])\s+(?=[A-Za-z])/g,'$1\u00a0'):tx).split(/([ \t\n]+)/);h.textContent='';let n=0;
+  w.forEach(p=>{if(!p)return;if(/^[ \t\n]+$/.test(p)){h.append(p);return}const o=D.createElement('span'),i=D.createElement('span');o.className='kw';i.textContent=p;o.style.setProperty('--i',n++);o.append(i);h.append(o)});
+  h.dataset.kw=h.textContent;h.classList.add('kx');
 }
 function decorate(){
   D.querySelectorAll('#site section h2').forEach(split);
@@ -105,7 +106,7 @@ function frame(now){
   const k=1-Math.exp(-dt*3.2);KEYS.forEach(n=>cur[n]=lerp(cur[n],tgt[n],k));
   box.style.setProperty('--lx',(cur.lx*100).toFixed(2)+'%');box.style.setProperty('--ly',(cur.ly*100).toFixed(2)+'%');
   box.style.setProperty('--li',cur.li.toFixed(3));box.style.setProperty('--fog',cur.fog.toFixed(3));
-  if(!D.documentElement.classList.contains('w3'))draw(dt); // the 3D world has its own sparks and mist
+  draw(dt);
   if(!D.hidden&&!still())raf=requestAnimationFrame(frame);
 }
 function kick(){if(!raf&&!D.hidden&&!still()){last=0;raf=requestAnimationFrame(frame)}}

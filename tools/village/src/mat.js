@@ -70,6 +70,6 @@ export class Library {
     if (n === 'glass') return new THREE.MeshPhysicalMaterial({ color: 0x0b0d0c, roughness: .04, transparent: true, opacity: .22, side: THREE.DoubleSide, depthWrite: false });
     const map = d.tex ? await T(`t_${d.tex}.webp`) : null, nr = d.tex && (d.bump || n === 'woods') ? await T(`t_${d.tex}_n.webp`) : null, m = new THREE.MeshStandardMaterial({ map, normalMap: nr, roughness: d.leaf ? .9 : d.rough, metalness: METAL[n] || 0, side: d.leaf || TWO.includes(n) ? THREE.DoubleSide : THREE.FrontSide });
     m.shadowSide = THREE.DoubleSide; if (nr) m.normalScale.set(d.bump || 1, -(d.bump || 1)); if (d.leaf) { m.alphaTest = .42; m.alphaToCoverage = true; if (n === 'woods') m.normalScale.set(1, 1) }
-    return lit(m, { place, lm: o.lm, inst: o.inst, swing: o.swing, wet: o.wet && n === 'flag', shine: o.shine, tint: n === 'blossom' ? [1.0, .80, .86] : d.color, leaf: d.leaf ? n === 'woods' ? 'far' : 'near' : 0, paper: n === 'paper', lamp: n === 'lamp', ground: n === 'ground' ? { map: await T('t_gravel_floor.webp'), nr: await T('t_gravel_floor_n.webp'), pond: o.pond } : null });
+    return lit(m, { place, lm: o.lm, inst: o.inst, swing: o.swing, wet: o.wet && n === 'flag', shine: o.shine, tint: n === 'blossom' ? [1.18, .82, .82] : d.color, leaf: d.leaf ? n === 'woods' ? 'far' : 'near' : 0, paper: n === 'paper', lamp: n === 'lamp', ground: n === 'ground' ? { map: await T('t_gravel_floor.webp'), nr: await T('t_gravel_floor_n.webp'), pond: o.pond } : null });
   }
 }

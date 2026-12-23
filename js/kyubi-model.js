@@ -66,16 +66,25 @@ function mesh(p) { // adds the shading directions: smooth on curves, sharp on re
 }
 const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const lin = h => [1, 3, 5].map(i => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 });
-async function readStl(f) {
-  const g = mesh(soup(await f.arrayBuffer())), lo = [1 / 0, 1 / 0, 1 / 0], hi = [-1 / 0, -1 / 0, -1 / 0]; for (let i = 0; i < g.pos.length; i++) { const c = i % 3, v = g.pos[i]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v }
-  const S = Math.SQRT1_2, P = g.pos.byteLength, len = P * 2 + g.ix.byteLength;
-  let rot = [-S, 0, 0, S]; // STL files stand on Z, the web stands on Y
+const hex = c => '#' + c.slice(0, 3).map(v => Math.round((v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055) * 255).toString(16).padStart(2, '0')).join('');
+const rough = gloss => gloss ? .32 : .78, S = Math.SQRT1_2, GEN = 'KYUBI ART';
+function piece(g, rot = [-S, 0, 0, S]) { // STL files stand on Z, the web stands on Y
+  const lo = [1 / 0, 1 / 0, 1 / 0], hi = [-1 / 0, -1 / 0, -1 / 0]; for (let i = 0; i < g.pos.length; i++) { const c = i % 3, v = g.pos[i]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v }
+  const P = g.pos.byteLength, len = P * 2 + g.ix.byteLength;
   return { size: hi.map((v, i) => v - lo[i]), triangles: g.ix.length / 3,
-    turn(axis) { rot = mul([axis === 'x' ? S : 0, 0, axis === 'z' ? S : 0, S], rot) },
-    build: ({ color = '#9a9a9a', gloss = false } = {}) => glb({ asset: { version: '2.0', generator: 'KYUBI ART' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, rotation: rot, scale: [.001, .001, .001] }],
-      meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: 0 }] }], materials: [{ pbrMetallicRoughness: { baseColorFactor: [...lin(color), 1], metallicFactor: 0, roughnessFactor: gloss ? .32 : .78 }, doubleSided: true }],
+    turn(axis) { rot = mul([axis === 'x' ? S : 0, axis === 'y' ? S : 0, axis === 'z' ? S : 0, S], rot) },
+    look: ({ color, gloss }) => ({ color, rough: rough(gloss), rotation: rot }),
+    build: ({ color = '#9a9a9a', gloss = false } = {}) => glb({ asset: { version: '2.0', generator: GEN }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, rotation: rot, scale: [.001, .001, .001] }],
+      meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1 }, indices: 2, material: 0 }] }], materials: [{ pbrMetallicRoughness: { baseColorFactor: [...lin(color), 1], metallicFactor: 0, roughnessFactor: rough(gloss) }, doubleSided: true }],
       buffers: [{ byteLength: len }], bufferViews: [{ buffer: 0, byteOffset: 0, byteLength: P, target: 34962 }, { buffer: 0, byteOffset: P, byteLength: P, target: 34962 }, { buffer: 0, byteOffset: P * 2, byteLength: g.ix.byteLength, target: 34963 }],
       accessors: [{ bufferView: 0, componentType: 5126, count: g.pos.length / 3, type: 'VEC3', min: lo, max: hi }, { bufferView: 1, componentType: 5126, count: g.pos.length / 3, type: 'VEC3' }, { bufferView: 2, componentType: 5125, count: g.ix.length, type: 'SCALAR' }] }, [g.pos, g.nor, g.ix], len) };
+}
+
+/* a model this page converted earlier from an STL: its colour, finish and position can be changed again */
+export async function reopen(blob) {
+  const b = await blob.arrayBuffer(), v = new DataView(b), n = v.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, n))); if (j.asset.generator !== GEN) fail('own');
+  const at = i => b.slice(28 + n + j.bufferViews[i].byteOffset, 28 + n + j.bufferViews[i].byteOffset + j.bufferViews[i].byteLength), m = j.materials[0].pbrMetallicRoughness;
+  return { stl: piece({ pos: new Float32Array(at(0)), nor: new Float32Array(at(1)), ix: new Uint32Array(at(2)) }, j.nodes[0].rotation), color: hex(m.baseColorFactor), gloss: m.roughnessFactor < .5 };
 }
 
 /* files chosen together → {blob} (ready) or {stl} (the owner still chooses the colour) */
@@ -83,6 +92,6 @@ export async function read(list) {
   const files = [...list], one = e => files.find(f => ext(f.name) === e); let f;
   if (f = one('glb')) { const blob = await readGlb(f, files); if (blob.size > MAX) fail('big'); return { blob } }
   if (f = one('gltf')) { let j; try { j = JSON.parse(await f.text()) } catch (e) { fail('broken') } check(j); const blob = await pack(j, null, files); if (blob.size > MAX) fail('big'); return { blob } }
-  if (f = one('stl')) { if (f.size > 120 * 1048576) fail('big'); return { stl: await readStl(f) } }
+  if (f = one('stl')) { if (f.size > 120 * 1048576) fail('big'); return { stl: piece(mesh(soup(await f.arrayBuffer()))) } }
   fail('kind');
 }

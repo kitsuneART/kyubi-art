@@ -5,8 +5,8 @@
 var pSm={}; // large photo link → its small copy
 const FX=(()=>{'use strict';
 const D=document,SRC=(D.currentScript&&D.currentScript.src)||new URL('js/kyubi-files.js',location.href).href,E=s=>D.getElementById(s);
-const BIG=2800,SMALL=1000;let busy=0,turn=0,undo=null,stop3=null,cur=null; // turn: changes when another product opens, so late uploads never land in the wrong one
-const ERR={notglb:'هذا ليس ملف GLB صحيحاً.',notstl:'هذا ليس ملف STL صحيحاً.',version:'الملف بصيغة glTF قديمة. صدّره كـ glTF 2.0 / GLB.',packed:'الملف مضغوط بطريقة لا يدعمها الموقع. صدّره GLB بدون ضغط (Draco / Meshopt / KTX2).',empty:'لا يوجد مجسم داخل الملف.',broken:'الملف تالف أو ناقص.',picture:'صور الملف بصيغة غير مدعومة (استخدم PNG أو JPG أو WebP).',big:'حجم المجسم أكبر من 25MB. قلّل عدد المضلعات أو حجم الصور ثم أعد المحاولة.',kind:'اختر ملف GLB أو GLTF أو STL. الصيغ الأخرى (OBJ, 3MF, FBX) صدّرها GLB من برنامجك.'};
+const BIG=2800,SMALL=1000;let busy=0,turn=0,undo=null,stop3=null,cur=null,dirty=false,picked=false,gone=''; // cur: the STL being coloured, dirty: not uploaded yet, picked: the owner chose its colour. turn: changes when another product opens, so late uploads never land in the wrong one
+const ERR={notglb:'هذا ليس ملف GLB صحيحاً.',notstl:'هذا ليس ملف STL صحيحاً.',version:'الملف بصيغة glTF قديمة. صدّره كـ glTF 2.0 / GLB.',packed:'الملف مضغوط بطريقة لا يدعمها الموقع. صدّره GLB بدون ضغط (Draco / Meshopt / KTX2).',empty:'لا يوجد مجسم داخل الملف.',broken:'الملف تالف أو ناقص.',picture:'صور الملف بصيغة غير مدعومة (استخدم PNG أو JPG أو WebP).',big:'حجم المجسم أكبر من 25MB. قلّل عدد المضلعات أو حجم الصور ثم أعد المحاولة.',own:'ألوان هذا المجسم محفوظة داخل ملفه. لتغييرها عدّل الملف في برنامجك وارفعه من جديد.',kind:'اختر ملف GLB أو GLTF أو STL. الصيغ الأخرى (OBJ, 3MF, FBX) صدّرها GLB من برنامجك.'};
 const msg=(e,m,bad)=>{const n=E(e);n.textContent=m||'';n.classList.toggle('bad',!!bad)};
 const say=x=>x&&x.code==='missing'?'اختر ملف GLTF ومعه بقية ملفاته في المرة نفسها. الملف الناقص: '+x.info:ERR[x&&x.code]?ERR[x.code]+(x.info?' ('+x.info+')':''):/mime|size|exceed/i.test(x&&x.message||'')?'رفض التخزين هذا الملف (النوع أو الحجم). '+x.message:'تعذّر الرفع: '+(x&&(x.message||x.code)||'');
 const work=n=>{busy+=n;E('pf').querySelector('[type=submit]').disabled=busy>0};
@@ -36,26 +36,35 @@ E('pth').addEventListener('drop',e=>{const c=e.target.closest('.fxi');if(from<0)
 E('pim').onchange=async e=>{const l=[...e.target.files];e.target.value='';await addPhotos(l)};
 
 /* ---------- 3D file ---------- */
-function shut(){if(stop3){stop3();stop3=null}}
-let seen=0;async function look(url){const my=++seen;shut();const b=E('pglbv');b.hidden=false;const m=await import(new URL('kyubi-viewer.js',SRC).href),c=await m.openModel({box:b,url,reduced:true,onLost:()=>{stop3=null}});if(my!==seen){c();return}stop3=c}
-async function lookBlob(b){const u=URL.createObjectURL(b);try{await look(u)}finally{URL.revokeObjectURL(u)}}
+function shut(){shown=null;if(stop3){stop3();stop3=null}}
+let shown=null,seen=0,line=Promise.resolve(); // one preview at a time; when several are waiting only the newest is drawn
+function look(src){const my=++seen,run=async()=>{if(my!==seen)return;shut();const b=E('pglbv');b.hidden=false;const s=src(),u=typeof s==='string'?s:URL.createObjectURL(s);
+  try{const m=await import(new URL('kyubi-viewer.js',SRC).href),c=await m.openModel({box:b,url:u,reduced:true,onLost:()=>{stop3=null}});if(my!==seen){c();return}stop3=c}finally{if(u!==s)URL.revokeObjectURL(u)}};
+  const p=line.then(run);line=p.catch(()=>{});return p}
 const gl=()=>{try{const c=D.createElement('canvas').getContext('webgl2');c&&c.getExtension('WEBGL_lose_context')?.loseContext();return !!c}catch(e){return false}};
-function model(u){pGlb=gu(u);cur=null;seen++;shut();E('pglbv').hidden=true;E('pstl').hidden=true;msg('pglbs','');E('pglbx').hidden=!pGlb}
-async function send(b){const my=turn;work(1);try{msg('pglbs','جارٍ رفع المجسم ('+(b.size/1048576).toFixed(1)+'MB)…');const u=await put(b);if(my!==turn)return;pGlb=gu(u);cur=null;E('pstl').hidden=true;E('pglbx').hidden=!pGlb;msg('pglbs','تم رفع المجسم ✓ تأكد من المعاينة ثم اضغط «Save item».')}catch(x){if(my===turn)msg('pglbs',say(x),1)}finally{work(-1)}}
-async function addModel(l){if(!l.length)return;const my=turn;cur=null;E('pstl').hidden=true;msg('pglbs','جارٍ قراءة الملف…');work(1);
+const tell=()=>{E('pconv').disabled=!dirty;E('pconv').textContent=dirty?'تحويل ورفع':'مرفوع ✓'};
+function model(u){pGlb=gu(u);cur=null;dirty=false;seen++;shut();E('pglbv').hidden=true;E('pstl').hidden=true;msg('pglbs','');E('pglbx').hidden=!pGlb}
+async function send(b){const my=turn;work(1);try{msg('pglbs','جارٍ رفع المجسم ('+(b.size/1048576).toFixed(1)+'MB)…');const u=await put(b);if(my!==turn)return false;pGlb=gu(u);dirty=false;tell();E('pglbx').hidden=!pGlb;msg('pglbs','تم رفع المجسم ✓ اضغط «Save item» لربطه بالمنتج، ثم «Publish» لنشره.');return true}catch(x){if(my===turn)msg('pglbs',say(x),1);return false}finally{work(-1)}}
+async function convert(){if(!picked){msg('pglbs','اختر لون القطعة الحقيقي أولاً. الرمادي لون مؤقت للمعاينة فقط.',1);E('pglbs').scrollIntoView({block:'center'});return false}
+  const b=made();if(b.size>25*1048576){msg('pglbs',ERR.big,1);return false}return send(b)}
+async function addModel(l){if(!l.length)return;const my=turn;cur=null;dirty=false;E('pstl').hidden=true;msg('pglbs','جارٍ قراءة الملف…');work(1);
   try{const m=await import(new URL('kyubi-model.js',SRC).href),r=await m.read(l);if(my!==turn)return;
-    if(r.stl){cur=r.stl;E('pstl').hidden=false;const s=cur.size.map(v=>+v.toFixed(1)).join(' × ');msg('pglbs',`المقاس من الملف: \u2066${s} mm\u2069. ملف STL لا يحمل ألواناً: اختر لون القطعة الحقيقي ثم اضغط «تحويل ورفع».`);await again();return}
-    if(gl())try{await lookBlob(r.blob)}catch(e){throw{code:'broken'}}if(my!==turn)return;await send(r.blob)}
+    if(r.stl){cur=r.stl;dirty=true;picked=false;E('pcol').value='#9a9a9a';tell();E('pstl').hidden=false;const s=cur.size.map(v=>+v.toFixed(1)).join(' × ');msg('pglbs',`المقاس من الملف: \u2066${s} mm\u2069. ملف STL لا يحمل ألواناً: اختر لون القطعة الحقيقي واجعل وجه القطعة أمامك بأزرار «أدِر»، ثم اضغط «تحويل ورفع».`);await again();return}
+    if(gl())try{await look(()=>r.blob)}catch(e){throw{code:'broken'}}if(my!==turn)return;await send(r.blob)}
   catch(x){if(my===turn){shut();E('pglbv').hidden=true;E('pstl').hidden=true;msg('pglbs',say(x)+(pGlb?' المجسم السابق ما زال كما هو.':''),1)}}finally{work(-1)}}
-const made=()=>cur.build({color:E('pcol').value,gloss:E('pfin').value==='gloss'});
-async function again(){if(cur&&gl())await lookBlob(made())}
-const redo=()=>again().catch(()=>{});E('pcol').onchange=redo;E('pfin').onchange=redo;
-E('pstl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!cur)return;if(b.dataset.turn){cur.turn(b.dataset.turn);redo();return}
-  const x=made();if(x.size>25*1048576)msg('pglbs',ERR.big,1);else await send(x)});
+const pick=()=>({color:E('pcol').value,gloss:E('pfin').value==='gloss'}),made=()=>cur.build(pick());// shown: the STL now in the preview; its colour and position change there at once
+async function again(){const c=cur;if(!c||!gl())return;await look(made);if(stop3&&cur===c){shown=c;stop3.set(c.look(pick()))}}
+const redo=()=>{dirty=true;tell();msg('pglbs','تغيّر اللون أو الوضع. اضغط «تحويل ورفع»، أو «Save item» وسيُرفع تلقائياً.');if(stop3&&shown===cur)stop3.set(cur.look(pick()));else again().catch(()=>{})};
+E('pcol').onclick=()=>{picked=true};E('pcol').onchange=()=>{picked=true;redo()};E('pfin').onchange=redo;
+E('pstl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;if(b.dataset.turn){cur.turn(b.dataset.turn);redo()}else convert()});
+async function recolour(){const my=turn;work(1);msg('pglbs','جارٍ فتح المجسم…');try{const u=pGlb,m=await import(new URL('kyubi-model.js',SRC).href),b=u.startsWith('data:')?new Blob([Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),c=>c.charCodeAt(0))]):await(await fetch(u)).blob(),r=await m.reopen(b);if(my!==turn)return;
+    cur=r.stl;dirty=false;picked=true;E('pcol').value=r.color;E('pfin').value=r.gloss?'gloss':'matte';tell();E('pstl').hidden=false;msg('pglbs','غيّر اللون أو السطح أو الوضع.');await again()}catch(x){if(my===turn)msg('pglbs',ERR[x&&x.code]||'تعذّر فتح المجسم.',1)}finally{work(-1)}}
 E('pglb').onchange=async e=>{const l=[...e.target.files];e.target.value='';await addModel(l)};
-E('pglbx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='see')look(pGlb).catch(()=>msg('pglbs','تعذّرت المعاينة على هذا الجهاز.',1));else{model('');msg('pglbs','أُزيل المجسم من المنتج. اضغط «Save item» للحفظ، وسيبقى المنتج معروضاً بالصور.')}});
+E('pglbx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.x;if(k==='see')look(()=>pGlb).catch(()=>msg('pglbs','تعذّرت المعاينة على هذا الجهاز.',1));else if(k==='col')recolour();
+  else{gone=pGlb;model('');const n=E('pglbs');n.innerHTML='أُزيل المجسم من المنتج، وسيُعرض بالصور. <button type="button" class="lnk" id="pgund">تراجع</button>'}});
+E('pglbs').addEventListener('click',e=>{if(e.target.id==='pgund'&&gone){model(gone);gone='';msg('pglbs','عاد المجسم ✓')}});
 
 /* files dropped on the two boxes; a file dropped beside them must not replace the page */
 [['pimd',addPhotos],['pglbd',addModel]].forEach(([id,f])=>{const b=E(id);b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('over')});b.addEventListener('dragleave',()=>b.classList.remove('over'));b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('over');f([...e.dataTransfer.files])})});
 ['dragover','drop'].forEach(t=>E('admin').addEventListener(t,e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files'))e.preventDefault()}));
-return{open(p){turn++;undo=null;pSm={...(p&&p.sm||{})};msg('pims','');show();model(p&&p.glb)},small:()=>Object.fromEntries(imgs.filter(u=>su(pSm[u])).map(u=>[u,pSm[u]]))}})();
+return{ready:async()=>!dirty||await convert(),open(p){turn++;undo=null;gone='';pSm={...(p&&p.sm||{})};msg('pims','');show();model(p&&p.glb)},small:()=>Object.fromEntries(imgs.filter(u=>su(pSm[u])).map(u=>[u,pSm[u]]))}})();

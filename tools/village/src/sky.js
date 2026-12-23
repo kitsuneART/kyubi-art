@@ -17,7 +17,7 @@ gl_FragColor = vec4( ng, 1. );
 #include <colorspace_fragment>
 }` });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), this.mat); this.dome.frustumCulled = false; this.dome.renderOrder = 10; scene.add(this.dome); // drawn after solid things: hidden sky costs nothing
-    const L = this.key = new THREE.DirectionalLight(0xb9c8ff, 1.15), r = this.reach = mobile ? 26 : 32, c = L.shadow.camera; L.castShadow = true; L.shadow.mapSize.setScalar(mobile ? 1536 : 4096); c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 170; L.shadow.bias = -.0005; L.shadow.normalBias = .03; L.shadow.radius = mobile ? 1.6 : 2.4; scene.add(L, L.target);
+    const L = this.key = new THREE.DirectionalLight(0xc0ccff, 1.4), r = this.reach = mobile ? 26 : 32, c = L.shadow.camera; L.castShadow = true; L.shadow.mapSize.setScalar(mobile ? 1536 : 4096); c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 170; L.shadow.bias = -.0005; L.shadow.normalBias = .03; L.shadow.radius = mobile ? 1.6 : 2.4; scene.add(L, L.target);
     this.dir = new THREE.Vector3(.62, .78, -.42).normalize(); this.at = new THREE.Vector3(1e9, 0, 0); scene.fog = new THREE.FogExp2(new THREE.Color(.012, .016, .027), .0085);
     { const s = new THREE.Scene(), d = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), this.mat); d.frustumCulled = false; s.add(d); const p = new THREE.PMREMGenerator(gl); scene.environment = p.fromScene(s, .02, .1, 50).texture; p.dispose(); d.geometry.dispose() }
   }

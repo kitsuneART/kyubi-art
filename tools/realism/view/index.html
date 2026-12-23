@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>KYUBI ART: البيت الياباني، نموذج تجريبي</title>
+<meta name="claude:search" content="نموذج تجريبي ثلاثي الأبعاد لبيت ياباني واقعي لموقع KYUBI ART، نهار وليل، مع عينات الخشب والحجر والقرميد والإضاءة">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#0b0809;--ink:#f3ebe2;--mut:#b7a9a0;--red:#c8322b;--line:rgba(243,235,226,.18)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:500 15px/1.6 "Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+header{position:fixed;inset-block-start:calc(14px + env(safe-area-inset-top));inset-inline:18px;display:flex;justify-content:space-between;align-items:start;gap:12px;pointer-events:none;text-shadow:0 1px 10px #000a}
+h1{font-size:17px;font-weight:700}
+header button{pointer-events:auto}
+.stat{display:flex;gap:8px;align-items:center;font-size:13px}
+#fps{min-width:78px;text-align:start;font-variant-numeric:tabular-nums}
+nav{position:fixed;inset-block-end:calc(14px + env(safe-area-inset-bottom));inset-inline:0;display:flex;justify-content:center;padding-inline:12px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:14px;background:rgba(11,8,9,.72);border:1px solid var(--line);max-width:100%}
+.row::-webkit-scrollbar{display:none}
+button{font:inherit;color:var(--ink);background:none;border:0;border-radius:9px;min-height:44px;padding:0 14px;white-space:nowrap;cursor:pointer}
+button:hover{background:rgba(243,235,226,.1)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+button[aria-pressed=true][data-v]{background:rgba(243,235,226,.16)}
+#dn{background:var(--red);font-weight:700}
+#dn:hover{background:#d9423a}
+#qb{background:rgba(11,8,9,.6);border:1px solid var(--line);font-size:13px;min-height:40px}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:var(--bg);transition:opacity .8s,visibility .8s;padding:24px}
+.ready #load{opacity:0;visibility:hidden}
+.track{width:min(280px,70vw);height:3px;background:var(--line);overflow:hidden;margin:auto}
+#bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:right}
+.bad .track,.bad #pct{display:none}
+#pct{color:var(--mut);font-variant-numeric:tabular-nums}
+@media (max-width:640px){nav{justify-content:start}h1{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#load{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="بيت ياباني ثلاثي الأبعاد مع حديقة، اسحب للدوران"></canvas>
+<header><h1>البيت الياباني: نموذج تجريبي</h1><div class="stat"><span id="fps"></span><button id="qb" type="button"></button></div></header>
+<nav aria-label="الإضاءة وزوايا العرض"><div class="row"><button id="dn" type="button">حوّل إلى النهار</button><button data-v="main" type="button">البيت</button><button data-v="eng" type="button">الشرفة</button><button data-v="wood" type="button">الخشب</button><button data-v="stone" type="button">الحجر</button><button data-v="roof" type="button">القرميد</button><button data-v="shoji" type="button">أبواب الورق</button><button data-v="water" type="button">البركة</button><button data-v="lamp" type="button">الفانوس</button><button data-v="room" type="button">من الداخل</button></div></nav>
+<div id="load" role="status"><p id="msg">يجري تحميل البيت</p><div class="track"><div id="bar"></div></div><p id="pct">0%</p></div>
+<script type="module" src="view.js"></script>
+</body>
+</html>

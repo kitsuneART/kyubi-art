@@ -1,0 +1,32 @@
+/* KYUBI ART: the shape of every box, in one place. Loaded last. To make the whole site softer or tighter, change only the values in :root.
+   xs small marks and photos in rows · sm small buttons · md buttons, fields, thumbnails · lg product cards, photos, forms · xl windows · circle icons */
+:root{--r-xs:8px;--r-sm:10px;--r-md:14px;--r-lg:22px;--r-xl:28px}
+@media(max-width:760px){:root{--r-lg:18px;--r-xl:24px}}
+
+/* anything without its own rule below still gets a soft corner */
+:where(button,input,textarea,select,fieldset){border-radius:var(--r-md)}:where(a:focus-visible){border-radius:var(--r-xs)}
+
+/* buttons */
+.btn,.gbtn,.v3b{border-radius:var(--r-md)}.btn.sm,.gout,.seg,.v3n,.chips .btn{border-radius:var(--r-sm)}
+input::file-selector-button{border:1px solid var(--line);border-radius:var(--r-xs);background:#1d1819;color:var(--tx)}
+
+/* fields */
+input,textarea,select,.gto input,.gto select{border-radius:var(--r-md)}input[type=checkbox]{border-radius:4px}
+input[type=color]::-webkit-color-swatch{border-radius:var(--r-sm);border:0}input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-moz-color-swatch{border-radius:var(--r-sm);border:0}
+
+/* products, categories, photos */
+.card .ph,.spot .ph,.tile,.big,.mbox .ph,#csx img{border-radius:var(--r-lg)}.card .ph img,.card .ph:after,.tile>img,.tile:after{border-radius:inherit}
+.tag,.fxi b,.row img,.sr img,.pth img{border-radius:var(--r-xs)}.th img,.th button[data-s],.fxi{border-radius:var(--r-md)}.th button[data-s] img{border-radius:inherit}
+html.kc .card.rv .ph{clip-path:inset(16% 12% 16% 12% round var(--r-lg))}html.kc .card.rv.in .ph{clip-path:inset(-40% -40% -40% -40% round var(--r-lg))}html.rm .card.rv .ph{clip-path:none}
+@media(prefers-reduced-motion:reduce){html.kc .card.rv .ph{clip-path:none}}
+/* the large photo is shown whole: its box takes the photo's own proportions (--ar, js/kyubi-stage.js), so the corners of the photo itself are round */
+.big,.zxs{container-type:size}.big>img,.zxs img{border-radius:var(--r-lg)}
+.big>img[style*="--ar"],.zxs img[style*="--ar"]{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh*var(--ar));height:min(100cqh,100cqw/var(--ar))}
+
+/* boxes, lists, windows */
+form,.panel,.step,.empty,.fx,.fxv,.pn,#setp{border-radius:var(--r-lg)}.row,.sr,.m,.tx,.fxd,#toast{border-radius:var(--r-md)}
+.abox,.mbox{border-radius:var(--r-xl)}#pvbar{border-radius:var(--r-xl) var(--r-xl) 0 0}
+@media(max-width:760px){.nav nav.open{border-radius:0 0 var(--r-xl) var(--r-xl)}}
+
+/* header icons: menu, search, settings, account share one ring */
+.hbtn{position:relative}.hbtn:before{content:"";position:absolute;inset:2px;border:1px solid rgba(184,149,74,.34);border-radius:50%;pointer-events:none;transition:border-color .3s}.hbtn:hover:before,.hbtn:focus-visible:before{border-color:var(--gold2)}#pb.in:before{content:none}.x,#adm{border-radius:50%}

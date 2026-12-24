@@ -7,6 +7,10 @@ const X={ar:{load:'جارٍ تحميل المجسم…',err:'تعذّر فتح �
 const x=k=>X[typeof lang!=='undefined'&&lang==='en'?'en':'ar'][k],still=()=>R.classList.contains('rm'),rtl=()=>R.dir==='rtl',clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const thumbs=()=>[...D.querySelectorAll('#prod .th [data-s]')],at=()=>Math.max(0,thumbs().findIndex(b=>b.classList.contains('on')));
 
+// the proportions of a large photo, for its round corners (css/shape.css)
+const ar=i=>{if(i.naturalWidth)i.style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4))};
+D.addEventListener('load',e=>{const i=e.target;if(i.matches&&i.matches('.big>img,.zxs img'))ar(i)},true);
+
 /* ---------- photo change ---------- */
 function sharpen(m){const f=m.dataset.f;if(!f||m.getAttribute('src')===f)return;const i=new Image();i.src=f;i.decode().then(()=>{if(m.dataset.f===f)m.src=f}).catch(()=>{})} // small copy first, then the large photo
 function swap(m,b,dir){const amb=D.querySelector('.amb img'),box=m.parentNode;box.querySelectorAll('.gst').forEach(g=>g.remove());const g=still()?null:m.cloneNode();
@@ -60,7 +64,7 @@ D.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('[data-zoo
 addEventListener('hashchange',()=>{if(z)z.shut()});addEventListener('resize',()=>{if(z)z.set()});
 
 /* ---------- each time a product page is drawn ---------- */
-function ready(){const b=E('stagebox');if(!b||b._ks)return;b._ks=1;if(close||b.classList.contains('is3'))stop();const m=E('mainimg');if(m)sharpen(m);
+function ready(){const b=E('stagebox');if(!b||b._ks)return;b._ks=1;if(close||b.classList.contains('is3'))stop();const m=E('mainimg');if(m){ar(m);sharpen(m)}
   let t=null;b.addEventListener('touchstart',e=>{t=e.touches.length===1&&!b.classList.contains('is3')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
   b.addEventListener('touchend',e=>{if(!t)return;const c=e.changedTouches[0],dx=c.clientX-t[0],dy=c.clientY-t[1];t=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)go((dx>0)===rtl()?1:-1)},{passive:true});
   b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||still())return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')});

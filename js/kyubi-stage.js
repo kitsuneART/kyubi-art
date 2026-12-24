@@ -29,7 +29,7 @@ function stop(){seq++;if(close){close();close=null}const b=E('stagebox');if(!b)r
 function tools(b){const c=D.createElement('div');c.className='v3c';c.innerHTML=[['inn','+'],['out','−'],['res','↺'],...(b.requestFullscreen?[['full','⛶']]:[])].map(([k,s])=>`<button type="button" data-k="${k}" aria-label="${x(k)}" title="${x(k)}">${s}</button>`).join('');
   c.onclick=e=>{const k=e.target.dataset.k;if(!k||!close)return;if(k==='full')D.fullscreenElement?D.exitFullscreen():b.requestFullscreen().catch(()=>{});else if(k==='res')close.reset();else close.zoom(k==='inn'?.75:1.33)};b.append(c)}
 async function start(btn){const b=E('stagebox'),p=I.find(i=>String(i.id)===btn.dataset.v3),url=p&&gu(p.glb);if(!b||!url)return;stop();const my=seq;b.classList.add('is3');word(btn,true);note(b,x('load'));
-  try{const m=await import(new URL('kyubi-viewer.js',SRC).href);if(my!==seq)return;const c=await m.openModel({box:b,url,label:nm(p),reduced:still(),onLost:()=>{close=null;stop()}});if(my!==seq||!b.isConnected){c();return}close=c;tools(b);note(b,x('tip'));setTimeout(()=>{if(my===seq)note(b,'')},6000)}
+  try{const m=await import(new URL('kyubi-viewer.js',SRC).href);if(my!==seq)return;const c=await m.openModel({box:b,url,label:nm(p),reduced:still(),onProgress:n=>{if(my===seq)note(b,x('load')+' '+n+'%')},onLost:()=>{close=null;stop()}});if(my!==seq||!b.isConnected){c();return}close=c;tools(b);note(b,x('tip'));setTimeout(()=>{if(my===seq)note(b,'')},6000)}
   catch(e){if(my===seq){stop();note(b,x('err'));setTimeout(()=>note(b,''),4000)}}}
 D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v3]');if(b)b.classList.contains('on')?stop():start(b)});
 D.addEventListener('kyubi:image',stop);addEventListener('hashchange',stop);

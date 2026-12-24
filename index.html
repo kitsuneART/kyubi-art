@@ -59,7 +59,7 @@ if(!still)requestAnimationFrame(f);else set();
 <div class="cta"><a class="btn r" href="#gallery" data-t="viewG"></a><a class="btn" href="#custom" data-t="orderC"></a></div><div class="soc" id="hsoc"></div>
 </div></div>
 
-<section id="new"><div class="wrap"><h2 data-t="nNew"></h2><p class="lead" data-t="newP"></p><div class="grid" id="newGrid"></div><div style="margin-top:36px;text-align:center"><a class="btn" href="#gallery" data-t="viewAll"></a></div></div></section>
+<section id="new"><div class="wrap"><p class="nwe" data-t="newE"></p><h2 data-t="nNew"></h2><p class="lead" data-t="newP"></p><div class="grid" id="newGrid"></div><div class="nwa"><a class="btn r" href="#arrivals" data-t="newAll"></a></div></div></section>
 <section id="cats"><div class="wrap"><h2 data-t="nCats"></h2><p class="lead" data-t="catP"></p><div class="grid" id="catTiles"></div><div style="margin-top:36px;text-align:center"><a class="btn r" href="#gallery" data-t="viewG"></a></div></div></section>
 
 
@@ -98,7 +98,7 @@ if(!still)requestAnimationFrame(f);else set();
 <fieldset class="fx"><legend>مجسم ثلاثي الأبعاد (اختياري) · 3D model</legend><label class="fxd" id="pglbd">أضف ملف المجسم<small>GLB أو GLTF (مع ملفاته) أو STL، حتى 25MB. بدونه يُعرض المنتج بالصور كالعادة.</small><input id="pglb" type="file" multiple></label><div class="fxv" id="pglbv" hidden></div>
 <div class="fxs" id="pstl" hidden><label>لون القطعة الحقيقي<br><input type="color" id="pcol" value="#9a9a9a"></label><label>السطح<br><select id="pfin"><option value="matte">مطفي</option><option value="gloss">لامع</option></select></label><button type="button" class="btn sm" data-turn="x">أدِر للأمام</button><button type="button" class="btn sm" data-turn="z">أدِر للجانب</button><button type="button" class="btn sm" data-turn="y">لُفّ حول نفسه</button><button type="button" class="btn r sm" id="pconv">تحويل ورفع</button></div>
 <p class="note" id="pglbs" role="status"></p><div class="fxx" id="pglbx" hidden><button type="button" class="btn sm" data-x="see">معاينة المجسم</button><button type="button" class="btn sm" data-x="col">تغيير اللون أو الوضع</button><button type="button" class="btn sm" data-x="del">إزالة المجسم</button></div></fieldset><br>
-<label><input type="checkbox" id="pnew" style="margin:0 6px">New</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">Latest</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">Pin to home</label><br><br>
+<label><input type="checkbox" id="pnew" style="margin:0 6px">علامة NEW ما دام مثبتاً</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible · ظاهر للزوار</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">يظهر في «وصل حديثاً» 30 يوماً</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">📌 ثبّته في «وصل حديثاً» بعد 30 يوماً</label><br><br>
 <button class="btn r sm" type="submit">Save item</button> <button class="btn sm" type="button" id="pcancel">Clear</button></form>
 <h3 style="margin-top:26px">Items</h3><div id="plist"></div></div>
 <div class="tp" id="tp-t"><p class="note">Edit any text on the site, in Arabic and English. Leave empty to keep the default (shown faded).</p><div id="txl"></div><button class="btn r sm" id="txSave">Save texts</button></div>

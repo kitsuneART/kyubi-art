@@ -18,6 +18,15 @@
 .spot .price{font-size:22px;margin:0 0 24px}.spot .mt{margin:-12px 0 20px}.spot .mt:empty{display:none}
 html[dir=rtl] .spot .price,html[dir=rtl] .price{font-family:'Cairo',sans-serif}
 
+/* home: new arrivals (automatic, js/app.js). A dark room: one warm light from above, red light from the floor */
+#new{position:relative;background:radial-gradient(56% 38% at 50% 0,rgba(255,214,178,.1),transparent 75%),radial-gradient(70% 34% at 50% 100%,rgba(193,18,31,.2),transparent 78%),linear-gradient(rgba(4,2,3,0),rgba(4,2,3,.72) 14% 86%,rgba(4,2,3,0))}
+.nwe{margin:0 0 6px;font:600 clamp(13px,1.5vw,17px) 'Cinzel','Cairo',serif;letter-spacing:.34em;color:var(--gold2)}html[lang=en] .nwe{letter-spacing:0;font-family:'Cairo',sans-serif}.nwa{margin-top:54px;text-align:center}.nwa .btn{padding:15px 34px;font-size:16px}
+#newGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:56px 30px}#newGrid>.card{grid-column:span 2}#newGrid.n3>.card,#newGrid.n5>.card,#newGrid.n6>.card:nth-child(2),#newGrid.n6>.card:nth-child(3){grid-column:span 3}#newGrid.grid>.spot{grid-column:1/-1}
+#newGrid.n3 .ph,#newGrid.n5 .ph,#newGrid.n6 .card:nth-child(2) .ph,#newGrid.n6 .card:nth-child(3) .ph{aspect-ratio:1/1}#newGrid .spot+.spot>.ph{order:2}
+#newGrid .ph{position:relative;overflow:hidden;transition:border-color .5s,box-shadow .6s,clip-path 1.3s cubic-bezier(.2,.75,.1,1)}#newGrid .ph:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(75% 55% at 50% 0,rgba(255,226,196,.2),transparent 70%),linear-gradient(transparent 62%,rgba(6,3,4,.5));opacity:.55;transition:opacity .6s}
+#newGrid .ph img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.4s ease}
+@media(hover:hover){#newGrid .card:hover .ph{border-color:rgba(224,194,122,.6);box-shadow:0 34px 70px -34px #000,0 0 60px -18px rgba(193,18,31,.7)}#newGrid .card:hover .ph img{transform:scale(1.055)}#newGrid .card:hover .ph:after{opacity:1}}
+
 /* home: categories, each opening its part of the same gallery */
 #cats{padding:clamp(60px,9vw,110px) 0}
 #catTiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
@@ -33,7 +42,7 @@ html[dir=rtl] .spot .price,html[dir=rtl] .price{font-family:'Cairo',sans-serif}
 .gw{padding-top:clamp(30px,5vw,64px);padding-bottom:100px}.gh h2{margin-top:0}.gk{margin:0 0 6px;color:var(--gold);letter-spacing:.34em;font-size:12px;direction:ltr;text-align:start}html[dir=rtl] .gk{text-align:right}
 .gbar{position:sticky;top:60px;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;padding:12px 0;margin-bottom:38px;border-block:1px solid var(--hair);background:rgba(9,6,7,.93)}
 .gbar{box-shadow:0 0 0 100vmax rgba(9,6,7,.93);clip-path:inset(0 -100vmax)}
-.gts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.gts::-webkit-scrollbar{display:none}
+@media(min-width:1101px){.gbar{flex-wrap:wrap}}.gts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0}.gts::-webkit-scrollbar{display:none}
 .gt{flex:none;padding:9px 11px;font-size:14.5px;font-weight:600;color:var(--soft);border-bottom:2px solid transparent;white-space:nowrap;transition:color .25s,border-color .25s}.gt b{font:600 12px 'Cairo',sans-serif;color:var(--gold);margin-inline-start:7px}
 .gt:hover{color:#fff}.gt.on{color:#fff;border-color:var(--red)}
 .gto{display:flex;gap:10px;flex:none}.gto input,.gto select{margin:0;height:42px;font-size:14px;border-color:rgba(255,255,255,.14);border-radius:2px;background:#0d090a}#gq{width:176px;max-width:none;margin:0}.gto select{width:auto}
@@ -64,6 +73,7 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(
 @media(max-width:1100px){.gbar{flex-direction:column;align-items:stretch}.gts{margin-inline:-20px;padding-inline:20px}.gto input#gq{flex:1;width:auto;min-width:0}}
 @media(max-width:760px){
  #newGrid .spot,.pg{grid-template-columns:minmax(0,1fr)}.pgm{position:relative;top:0}
+ #newGrid.grid>.card:not(.spot){grid-column:span 1}#newGrid.grid:is(.n4,.n6)>.card:last-child{grid-column:1/-1}#newGrid .spot+.spot>.ph{order:0}#newGrid.grid .card:not(.spot):not(:last-child) .ph{aspect-ratio:4/5}.nwa{margin-top:36px}
  #newGrid,.gg,.rel .gg{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.cb{padding-top:12px}.cb h3{font-size:18px}.spot h3{font-size:32px}
  #catTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{min-height:210px}.tile .cb{padding:14px;flex-direction:column;gap:0}.tile h3{font-size:20px}
  .gbar{position:static}.brand i{display:none}.gsec+.gsec{margin-top:54px}

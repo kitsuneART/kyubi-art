@@ -1,0 +1,43 @@
+/* KYUBI ART: glass buttons. Colours, blur, rim and light of every button; their corners stay in css/shape.css. Loaded last.
+   Main buttons are red glass, all others dark glass. The red follows the accent colour of the admin panel (--red). */
+:root{
+ --g-blur:blur(12px) saturate(1.5);
+ --g-dark:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 46%,rgba(255,255,255,.07)),rgba(16,9,10,.34);
+ --g-dark-on:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 46%,rgba(255,255,255,.12)),rgba(30,18,18,.24);
+ --g-red:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 46%,rgba(255,255,255,.07)),color-mix(in srgb,var(--red) 50%,transparent);
+ --g-red-on:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.07) 46%,rgba(255,255,255,.12)),color-mix(in srgb,var(--redg) 42%,transparent);
+ --g-photo:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 50%),rgba(12,7,8,.54); /* over a photo: darker, so the icon stays clear */
+ --g-line:rgba(255,255,255,.24);--g-line-on:rgba(240,214,150,.6);
+ --g-rim:inset 0 1px 0 rgba(255,255,255,.3),inset 1px 0 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(224,194,122,.16),inset 0 0 14px rgba(255,255,255,.05);
+ --g-rim-on:inset 0 1px 0 rgba(255,255,255,.46),inset 1px 0 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(224,194,122,.32),inset 0 0 18px rgba(255,255,255,.09);
+ --g-drop:0 10px 26px -14px rgba(0,0,0,.9)}
+@media(max-width:760px){:root{--g-blur:blur(9px) saturate(1.45)}}
+/* no blur in this browser, or the visitor asked for less transparency: a denser tint instead */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{
+ --g-dark:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(20,12,13,.82);--g-dark-on:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06)),rgba(34,20,21,.82);--g-photo:var(--g-dark);
+ --g-red:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),color-mix(in srgb,var(--red) 82%,transparent);--g-red-on:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),color-mix(in srgb,var(--redg) 76%,transparent)}}
+@media(prefers-reduced-transparency:reduce){:root{--g-blur:none;--g-dark:rgb(24,16,17);--g-dark-on:rgb(42,28,29);--g-photo:rgb(24,16,17);--g-red:var(--red);--g-red-on:var(--redg)}}
+
+/* the glass */
+.btn,.gbtn,.v3b,.gout,.hlang,.hbtn:before,#btt,.soc .ico,.big .pnv,.zx .pnv,.pzm,.v3c button,.zxb button{background:var(--g-dark);border:1px solid var(--g-line);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-rim),var(--g-drop)}
+.btn,.gbtn,.v3b,.gout,.chips .btn{color:#f6f1ec}.btn.r{background:var(--g-red);border-color:color-mix(in srgb,var(--red) 45%,rgba(255,255,255,.42));color:#fff;text-shadow:0 1px 3px rgba(40,0,4,.55)}
+.gbtn,.v3b,.gout,.hlang,.hbtn:before{border-color:rgba(224,194,122,.36)}.big .pnv,.zx .pnv,.pzm,.v3c button,.zxb button,#btt{background:var(--g-photo)}#btt{border-color:color-mix(in srgb,var(--red) 60%,rgba(255,255,255,.3))}
+.hbtn svg{position:relative}
+/* light caught on two edges of the glass */
+.btn:after,.gbtn:after,.v3b:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(62% 90% at 10% 0,rgba(255,255,255,.2),transparent 70%),radial-gradient(52% 80% at 94% 100%,rgba(224,194,122,.16),transparent 72%);opacity:.75;transition:opacity .45s}
+.gbtn,.v3b{position:relative}.btn:before{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.17) 50%,transparent 70%)}
+/* the switches of the settings panel, and choosing a file */
+.seg{background:var(--g-dark);border-color:var(--g-line);box-shadow:var(--g-rim)}.seg button{transition:background .35s,color .35s}.seg button[aria-pressed=true]{background:var(--g-red);box-shadow:var(--g-rim)}
+input::file-selector-button{background:var(--g-dark);border-color:var(--g-line)}
+
+/* hover, keyboard focus, press: a little more light, a little clearer */
+.btn:focus-visible,.gbtn:focus-visible,.v3b:focus-visible,.v3b.on{background:var(--g-dark-on);border-color:var(--g-line-on);box-shadow:var(--g-rim-on),var(--g-drop)}.btn.r:focus-visible{background:var(--g-red-on)}
+@media(hover:hover){
+ .btn:hover,.gbtn:hover,.v3b:hover,.gout:hover,.hlang:hover,.soc .ico:hover{background:var(--g-dark-on);color:#fff;border-color:var(--g-line-on);box-shadow:var(--g-rim-on),0 12px 30px -12px rgba(224,194,122,.42)}
+ .btn.r:hover{background:var(--g-red-on);border-color:rgba(255,214,190,.62);box-shadow:var(--g-rim-on),0 12px 34px -10px color-mix(in srgb,var(--redg) 62%,transparent)}
+ .hbtn:hover:before,#btt:hover,.big .pnv:hover,.zx .pnv:hover,.pzm:hover,.v3c button:hover,.zxb button:hover{background:var(--g-dark-on);border-color:var(--g-line-on);box-shadow:var(--g-rim-on),0 0 20px -4px rgba(193,18,31,.6)}
+ .big .pnv:hover,.zx .pnv:hover,.pzm:hover,.v3c button:hover,.zxb button:hover{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 50%),rgba(12,7,8,.48)}
+ .btn:hover:after,.gbtn:hover:after,.v3b:hover:after{opacity:1}
+}
+@media(hover:none){.btn:hover:not(:active){background:var(--g-dark);color:#f6f1ec}.btn.r:hover:not(:active){background:var(--g-red);color:#fff}}
+.btn:disabled{opacity:.5;cursor:default}

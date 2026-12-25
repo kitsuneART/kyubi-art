@@ -51,8 +51,9 @@ function scene(){
     e.style.setProperty('--sp',clamp((r.top+r.height/2-vc)/H,-1.5,1.5).toFixed(3));
     e.style.setProperty('--cut',sm((H-r.top)/(H*.55)).toFixed(3))});
   box.style.setProperty('--s',sceneIx.toFixed(3));
-  // hero exit: text drifts and fades as the hero leaves (and comes back on the way up)
+  // hero exit: each line stays clear while it is read, then drifts and fades only as it reaches the header (and comes back on the way up)
   const hero=D.getElementById('top');if(hero)hero.style.setProperty('--hx',clamp(-hero.getBoundingClientRect().top/(hero.offsetHeight*.7),0,1).toFixed(3));
+  D.querySelectorAll('.hero p,.hero .cta,.hero .soc').forEach(e=>{const y=e.getBoundingClientRect().top+(e._hy||0)*18,v=clamp((140-y)/85,0,1);if(v===e._hy)return;e._hy=v;e.style.setProperty('--hy',v.toFixed(3));e.style.setProperty('--hf',v?`opacity(${(1-v).toFixed(3)})`:'none')});
 }
 /* images in view: light parallax and zoom tied to their place on screen */
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)),{rootMargin:'15% 0px'}):null;

@@ -7,9 +7,9 @@ const X={ar:{load:'جارٍ تحميل المجسم…',err:'تعذّر فتح �
 const x=k=>X[typeof lang!=='undefined'&&lang==='en'?'en':'ar'][k],still=()=>R.classList.contains('rm'),rtl=()=>R.dir==='rtl',clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const thumbs=()=>[...D.querySelectorAll('#prod .th [data-s]')],at=()=>Math.max(0,thumbs().findIndex(b=>b.classList.contains('on')));
 
-// the proportions of a large photo, for its round corners (css/shape.css)
+// the proportions of a photo: it is shown whole with round corners (css/shape.css, css/cards.css)
 const ar=i=>{if(i.naturalWidth)i.style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4))};
-D.addEventListener('load',e=>{const i=e.target;if(i.matches&&i.matches('.big>img,.zxs img'))ar(i)},true);
+D.addEventListener('load',e=>{const i=e.target;if(i.matches&&i.matches('.big>img,.zxs img,.card .ph img'))ar(i)},true);D.querySelectorAll('.card .ph img').forEach(ar);
 
 /* ---------- photo change ---------- */
 function sharpen(m){const f=m.dataset.f;if(!f||m.getAttribute('src')===f)return;const i=new Image();i.src=f;i.decode().then(()=>{if(m.dataset.f===f)m.src=f}).catch(()=>{})} // small copy first, then the large photo

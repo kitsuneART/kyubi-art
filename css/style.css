@@ -229,7 +229,8 @@ h2.kx .kw>span{display:inline-block;transform:translateY(108%) rotate(3deg);tran
 h2.kx.rv.in .kw>span,h2.kx:not(.rv) .kw>span{transform:none}
 
 /* hero: as the visitor leaves it, the tagline and buttons drift up and dim (the logo keeps its own growth) */
-html.kc .hero .sub,html.kc .hero p,html.kc .hero .cta,html.kc .hero .soc{translate:0 calc(var(--hx,0) * -46px);filter:opacity(calc(1 - var(--hx,0) * 1.15))}
+html.kc .hero .sub{filter:opacity(calc(1 - var(--hx,0) * 1.6))}/* the growing logo passes over this line */
+html.kc .hero p,html.kc .hero .cta,html.kc .hero .soc{translate:0 calc(var(--hy,0) * -18px);filter:var(--hf,none)}
 html.kc .hero .kj{translate:0 calc(var(--hx,0) * 120px)}
 
 /* products: the frame opens like a curtain, the photo comes out of shadow, then moves gently with the scroll */

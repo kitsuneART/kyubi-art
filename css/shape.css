@@ -1,32 +1,62 @@
-/* KYUBI ART: the shape of every box, in one place. Loaded last. To make the whole site softer or tighter, change only the values in :root.
-   xs small marks and photos in rows · sm small buttons · md buttons, fields, thumbnails · lg product cards, photos, forms · xl windows · circle icons */
-:root{--r-xs:8px;--r-sm:10px;--r-md:14px;--r-lg:22px;--r-xl:28px}
-@media(max-width:760px){:root{--r-lg:18px;--r-xl:24px}}
+/* KYUBI ART: the shape of every box and its light on hover, in one place. Loaded last.
+   To change a corner on the whole site, change only its value here. Other files must not write a radius of their own (except circles). */
+:root{
+ --r-btn:14px;    /* main buttons */
+ --r-btn2:12px;   /* secondary buttons */
+ --r-btn-s:10px;  /* compact buttons, about 30px high: more would look like a pill */
+ --r-card:20px;   /* product cards, categories, forms, panels */
+ --r-photo:16px;  /* product photos */
+ --r-search:14px; /* search bars */
+ --r-field:12px;  /* fields, thumbnails, rows of a list */
+ --r-pop:16px;    /* menus, dropdowns, windows */
+ --r-mark:8px;    /* NEW mark, tiny photos in rows */
+ --ring:34px;     /* header icons: size of the frame, and the space between two frames */
+ --ring-gap:8px;
+ --edge:rgba(184,149,74,.16);--ease:cubic-bezier(.2,.7,.2,1)}
+@media(max-width:760px){:root{--ring:32px;--ring-gap:4px}}@media(max-width:370px){:root{--ring:30px}}
 
 /* anything without its own rule below still gets a soft corner */
-:where(button,input,textarea,select,fieldset){border-radius:var(--r-md)}:where(a:focus-visible){border-radius:var(--r-xs)}
+:where(button,input,textarea,select,fieldset){border-radius:var(--r-field)}:where(a:focus-visible){border-radius:var(--r-mark)}
 
 /* buttons */
-.btn,.gbtn,.v3b{border-radius:var(--r-md)}.btn.sm,.gout,.seg,.v3n,.chips .btn{border-radius:var(--r-sm)}
-input::file-selector-button{border:1px solid var(--line);border-radius:var(--r-xs);background:#1d1819;color:var(--tx)}
+.btn,.v3b{border-radius:var(--r-btn2)}.btn.r,.gbtn{border-radius:var(--r-btn)}.btn.sm,.gout,.v3n,.chips .btn{border-radius:var(--r-btn-s)}.seg{border-radius:var(--r-field)}
+input::file-selector-button{border:1px solid var(--line);border-radius:var(--r-mark);background:#1d1819;color:var(--tx)}
 
 /* fields */
-input,textarea,select,.gto input,.gto select{border-radius:var(--r-md)}input[type=checkbox]{border-radius:4px}
-input[type=color]::-webkit-color-swatch{border-radius:var(--r-sm);border:0}input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-moz-color-swatch{border-radius:var(--r-sm);border:0}
+input,textarea,select{border-radius:var(--r-field)}#sq,.gto input,.gto select{border-radius:var(--r-search)}input[type=checkbox]{border-radius:4px}
+input[type=color]::-webkit-color-swatch{border-radius:var(--r-mark);border:0}input[type=color]::-webkit-color-swatch-wrapper{padding:2px}input[type=color]::-moz-color-swatch{border-radius:var(--r-mark);border:0}
 
-/* products, categories, photos */
-.card .ph,.spot .ph,.tile,.big,.mbox .ph,#csx img{border-radius:var(--r-lg)}.card .ph img,.card .ph:after,.tile>img,.tile:after{border-radius:inherit}
-.tag,.fxi b,.row img,.sr img,.pth img{border-radius:var(--r-xs)}.th img,.th button[data-s],.fxi{border-radius:var(--r-md)}.th button[data-s] img{border-radius:inherit}
-html.kc .card.rv .ph{clip-path:inset(16% 12% 16% 12% round var(--r-lg))}html.kc .card.rv.in .ph{clip-path:inset(-40% -40% -40% -40% round var(--r-lg))}html.rm .card.rv .ph{clip-path:none}
+/* products: the frame of a card runs 4px outside its photo, so 16 and 20 follow the same curve */
+.card .ph,.spot .ph,.big,.mbox .ph,#csx img{border-radius:var(--r-photo)}.card,.tile{border-radius:var(--r-card)}.card .ph img,.card .ph:after,.tile>img,.tile:after{border-radius:inherit}
+.card:not(.tile){overflow:visible}.card:not(.tile,.spot):before{content:"";position:absolute;inset:-4px -4px -12px;border:1px solid var(--edge);border-radius:var(--r-card);background:linear-gradient(180deg,rgba(255,240,225,.035),rgba(255,240,225,.012));pointer-events:none;transition:border-color .5s,box-shadow .5s}
+.tag,.fxi b,.row img,.sr img,.pth img{border-radius:var(--r-mark)}.th img,.th button[data-s],.fxi{border-radius:var(--r-field)}.th button[data-s] img{border-radius:inherit}
+html.kc .card.rv .ph{clip-path:inset(16% 12% 16% 12% round var(--r-photo))}html.kc .card.rv.in .ph{clip-path:inset(-40% -40% -40% -40% round var(--r-photo))}html.rm .card.rv .ph{clip-path:none}
 @media(prefers-reduced-motion:reduce){html.kc .card.rv .ph{clip-path:none}}
 /* the large photo is shown whole: its box takes the photo's own proportions (--ar, js/kyubi-stage.js), so the corners of the photo itself are round */
-.big,.zxs{container-type:size}.big>img,.zxs img{border-radius:var(--r-lg)}
+.big,.zxs{container-type:size}.big>img,.zxs img{border-radius:var(--r-photo)}
 .big>img[style*="--ar"],.zxs img[style*="--ar"]{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh*var(--ar));height:min(100cqh,100cqw/var(--ar))}
 
 /* boxes, lists, windows */
-form,.panel,.step,.empty,.fx,.fxv,.pn,#setp{border-radius:var(--r-lg)}.row,.sr,.m,.tx,.fxd,#toast{border-radius:var(--r-md)}
-.abox,.mbox{border-radius:var(--r-xl)}#pvbar{border-radius:var(--r-xl) var(--r-xl) 0 0}
-@media(max-width:760px){.nav nav.open{border-radius:0 0 var(--r-xl) var(--r-xl)}}
+form,.panel,.step,.empty,.pn{border-radius:var(--r-card)}.fx,.fxv,#setp,.abox,.mbox{border-radius:var(--r-pop)}.row,.sr,.m,.tx,.fxd,#toast{border-radius:var(--r-field)}
+#pvbar{border-radius:var(--r-pop) var(--r-pop) 0 0}@media(max-width:760px){.nav nav.open{border-radius:0 0 var(--r-pop) var(--r-pop)}}
 
-/* header icons: menu, search, settings, account share one ring */
-.hbtn{position:relative}.hbtn:before{content:"";position:absolute;inset:2px;border:1px solid rgba(184,149,74,.34);border-radius:50%;pointer-events:none;transition:border-color .3s}.hbtn:hover:before,.hbtn:focus-visible:before{border-color:var(--gold2)}#pb.in:before{content:none}.x,#adm{border-radius:50%}
+/* dropdown lists in the site's own look where the browser can draw them (computers); phones keep their own picker */
+@supports(appearance:base-select){@media(hover:hover) and (pointer:fine){
+ select,select::picker(select){appearance:base-select}select{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0;cursor:pointer}#gs{min-width:139px}select::picker-icon{color:var(--gold);font-size:.7em}
+ select::picker(select){margin-block:6px;padding:6px;border:1px solid var(--hair);border-radius:var(--r-pop);background:#120c0d;color:var(--tx);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+ option{padding:8px 12px;border-radius:var(--r-btn-s);cursor:pointer;transition:background .2s}option:hover,option:focus-visible{background:rgba(193,18,31,.22);outline:none}option:checked{color:var(--gold2)}option::checkmark{color:var(--red);order:1;margin-inline-start:auto}
+}}
+
+/* header icons: menu, search, settings, account and language share one frame height and one space */
+.hact{gap:0}.hbtn{position:relative;width:calc(var(--ring) + var(--ring-gap))}.hbtn:before{content:"";position:absolute;inset:0;margin:auto;width:var(--ring);height:var(--ring);border:1px solid rgba(184,149,74,.34);border-radius:50%;pointer-events:none;transition:border-color .3s}
+.hbtn:hover:before,.hbtn:focus-visible:before{border-color:var(--gold2)}#pb.in:before{content:none}.x,#adm{border-radius:50%}
+.hlang{height:var(--ring);line-height:calc(var(--ring) - 2px);border-radius:calc(var(--ring)/2);margin-inline:calc(var(--ring-gap)/2)}
+
+/* a light touch on hover: a small lift, the red and gold light that is already there */
+.btn,.gbtn,.v3b,.gout{transition:background .35s,color .35s,border-color .35s,box-shadow .45s,translate .45s var(--ease),transform .2s}.tile{transition:border-color .5s,box-shadow .6s,translate .6s var(--ease)}.step,.row,.sr{transition:border-color .4s}
+@media(hover:hover){
+ .btn:not(.sm):hover,.gbtn:hover,.v3b:hover{translate:0 -2px}.btn:not(.r):hover{box-shadow:0 10px 28px -10px rgba(224,194,122,.4)}.v3b:hover{border-color:var(--gold2);box-shadow:0 10px 28px -12px rgba(224,194,122,.5)}
+ .card:not(.tile,.spot):hover:before{border-color:rgba(224,194,122,.42);box-shadow:0 24px 50px -26px rgba(193,18,31,.6)}.card.rv.in:not(.spot):hover{transform:translateY(-4px)}.card.spot.rv.in:hover{transform:none}
+ .tile:hover{box-shadow:0 26px 54px -26px rgba(193,18,31,.75),0 0 0 1px rgba(224,194,122,.14)}.step:hover,.row:hover{border-color:rgba(184,149,74,.4)}
+}
+html.rm :is(.btn,.gbtn,.v3b){translate:none}@media(prefers-reduced-motion:reduce){.btn,.gbtn,.v3b{translate:none!important}}

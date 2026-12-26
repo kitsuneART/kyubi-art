@@ -69,7 +69,8 @@ $('cf').onsubmit=e=>{e.preventDefault();const b=`KYUBI ART\n${T[lang].fName}: ${
 // admin
 const st=m=>{$('st').textContent=m};
 $('pcat').innerHTML=C.map(c=>`<option value="${esc(c[0])}">${esc(c[1])} / ${esc(c[2])}</option>`).join('');
-function openA(){if(!isA)return;GT=gcats().map(c=>({...c}));drawG();fillCats();$('admin').classList.add('on');$('sWa').value=DR.site.wa||'';$('sIg').value=DR.site.ig||'';$('sEm').value=DR.site.email||'';$('sCur').value=DR.site.cur||'$';$('sLow').value=DR.site.low||3;const c=DR.site.col||{};$('cA').value=c.a||'#c1121f';$('cB').value=c.b||'#0a0a0a';$('cT').value=c.t||'#ededed';$('cC').value=c.c||'#161616';$('secs').innerHTML=SEC.map(s=>`<label><input type="checkbox" data-sec="${s[0]}" ${(DR.site.hid||[]).includes(s[0])?'':'checked'}>${s[1]}</label>`).join('');buildT()}
+let stu=0;const studio=()=>{if(stu||!db)return;stu=1;const s=document.createElement('script');s.src='js/kyubi-studio.js';s.onerror=()=>{stu=0;s.remove()};document.head.append(s)}; // owner only
+function openA(){if(!isA)return;studio();GT=gcats().map(c=>({...c}));drawG();fillCats();$('admin').classList.add('on');$('sWa').value=DR.site.wa||'';$('sIg').value=DR.site.ig||'';$('sEm').value=DR.site.email||'';$('sCur').value=DR.site.cur||'$';$('sLow').value=DR.site.low||3;const c=DR.site.col||{};$('cA').value=c.a||'#c1121f';$('cB').value=c.b||'#0a0a0a';$('cT').value=c.t||'#ededed';$('cC').value=c.c||'#161616';$('secs').innerHTML=SEC.map(s=>`<label><input type="checkbox" data-sec="${s[0]}" ${(DR.site.hid||[]).includes(s[0])?'':'checked'}>${s[1]}</label>`).join('');buildT()}
 $('adm').onclick=()=>{location.hash='admin'};$('ax').onclick=()=>{$('admin').classList.remove('on');history.replaceState(null,'',location.pathname)};
 const saveS=()=>saveDR('Saved to draft ✓');
 $('sSave').onclick=()=>{DR.site={...DR.site,wa:$('sWa').value.trim(),ig:$('sIg').value.trim(),email:$('sEm').value.trim(),cur:$('sCur').value||'$',low:parseInt($('sLow').value)||3};saveS()};
@@ -97,7 +98,7 @@ $('hbg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st('Uploa
 $('aimg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{st('Uploading…');DR.site.aimg=await upl(f,900);await saveS()}catch(x){st('Error: '+(x.message||x.code))}};
 $('imgDel').onclick=()=>{DR.site.hbg='';DR.site.aimg='';saveS()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id=='tp-'+b.dataset.tab));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('r',x==b))});
-let dS=null,dI=null,P=[],BK=null,aImgs=[],run=[],busy=false;
+let sndDoc=null,dS=null,dI=null,P=[],BK=null,aImgs=[],run=[],busy=false;
 const ensure=()=>{if(!dS){dS=JSON.parse(JSON.stringify(DR.site));dI=JSON.parse(JSON.stringify(DR.items))}};
 const img=n=>{const u=run[n-1];if(!u)throw Error('الصورة رقم '+n+' غير موجودة');return u};
 const bump=(d,danger)=>{P.push({d,danger:!!danger});pend()};
@@ -246,6 +247,7 @@ render();
 (async()=>{try{db=await claude.use('db');const u=await claude.use('user');U=u;if(u)ME=await u.me();isA=!!(u&&await u.canEdit());if(isA)$('adm').style.display='';
 if(ME.id){const pb=$('pb');pb.classList.add('in');pb.title=ME.name||'';const ini=()=>{const b=document.createElement('b');b.textContent=(ME.name||'?').trim().charAt(0).toUpperCase();pb.replaceChildren(b)};if(av(ME.avatarUrl)){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=ini;im.src=ME.avatarUrl;pb.replaceChildren(im)}else ini()}
 if(db){db.doc('pub/live').onSnapshot(s=>{if(!s.exists)return;LV=s.data();const a={...SD,...(LV.site||{})},b=LV.items||[];if(BK){BK.S=a;BK.I=b}else{S=a;I=b}if(isA&&!hasDraft)DR={site:clone(LV.site||{}),items:clone(LV.items||[])};render()},()=>{});
+db.doc('pub/sound').onSnapshot(s=>{sndDoc=s.exists?s.data():null;KSound.apply(sndDoc)},()=>{}); // Sound Studio: the owner's choice, for everyone
 db.collection('reviews').onSnapshot(q=>{RV={};q.docs.forEach(d=>RV[d.id]=cleanR((d.data()||{}).r));names();render()},()=>{});
 db.doc('moderation/hidden').onSnapshot(s=>{HID=new Set((s.exists&&s.data().keys)||[]);render()},()=>{});
 if(ME.id)db.doc('profiles/'+ME.id).onSnapshot(s=>{PF=s.exists?s.data():{favs:[]};render()},()=>{});
@@ -260,6 +262,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('error',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('pav'))e.target.style.visibility='hidden'},true);
 // owner only: download every document the site uses as one JSON file (backup)
 const bk=$('bkp');if(bk)bk.onclick=()=>{if(!isA)return;const d={kind:'kyubi-art-backup',at:new Date().toISOString(),docs:{}};
-if(LV)d.docs['pub/live']=LV;d.docs['draft/state']={site:DR.site,items:DR.items,at:Date.now()};VS.forEach(v=>d.docs['versions/v'+v.v]=v);
+if(LV)d.docs['pub/live']=LV;if(sndDoc)d.docs['pub/sound']=sndDoc;d.docs['draft/state']={site:DR.site,items:DR.items,at:Date.now()};VS.forEach(v=>d.docs['versions/v'+v.v]=v);
 Object.keys(RV).forEach(u=>d.docs['reviews/'+u]={r:RV[u]});d.docs['moderation/hidden']={keys:[...HID]};Object.keys(PFA).forEach(u=>d.docs['profiles/'+u]=PFA[u]);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='kyubi-backup-'+d.at.slice(0,10)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}}

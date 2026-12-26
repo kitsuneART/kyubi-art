@@ -1,0 +1,23 @@
+/* KYUBI ART: Sound Studio (admin panel). Loaded only for the owner, with js/kyubi-studio.js. Glass and corners come from glass.css and shape.css. */
+#tp-snd h4{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 10px;font-size:14.5px;color:#f1e8df}#tp-snd h4 label{margin:0;color:inherit;font:inherit}
+.sth{text-align:center;padding:22px 16px 18px;border:1px solid rgba(224,194,122,.22);border-radius:var(--r-card);background:radial-gradient(90% 130% at 50% 0,color-mix(in srgb,var(--red) 26%,transparent),transparent 70%),#0d0809}
+.sth .stk{margin:0;color:#e0c27a;letter-spacing:.34em;font-size:11px}.sth h3{margin:4px 0 8px;font-size:clamp(23px,5vw,30px);letter-spacing:.06em}.sth .note{margin:0 auto;max-width:480px}
+.stm{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}#stp{color:#e0c27a;font-variant-numeric:tabular-nums;direction:ltr}
+#stv{-webkit-appearance:none;appearance:none;width:100%;height:42px;margin:0;padding:0;border:0;background:none;cursor:pointer;direction:ltr}
+#stv::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--v),rgba(255,255,255,.15) var(--v))}#stv::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--v),rgba(255,255,255,.15) var(--v))}
+#stv::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;border:2px solid #e0c27a;background:#1b0d0f;box-shadow:0 2px 10px rgba(0,0,0,.6)}#stv::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:2px solid #e0c27a;background:#1b0d0f}
+#stv:focus-visible{outline:2px solid #e0c27a;outline-offset:2px;border-radius:var(--r-mark)}
+.stt{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px}
+.stt button,.stn{font:inherit;color:#f1e8df;cursor:pointer;text-align:start}.stt button{padding:11px 12px;border:1px solid var(--g-line);border-radius:var(--r-field);background:var(--g-dark);transition:background .3s,border-color .3s}
+.stt b{display:block;font-size:13.5px;line-height:1.4}.stt span{display:block;font-size:12px;color:#c9b99a;direction:ltr;text-align:end}.stt button[aria-pressed=true]{background:var(--g-red);box-shadow:var(--g-rim)}.stt button[aria-pressed=true] span{color:#ffe7bd}
+#std{margin:10px 0 0}.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:10px}
+.stc{display:flex;align-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:var(--r-btn);background:rgba(255,255,255,.025);transition:border-color .3s,background .3s}.stc i{width:12px}
+.stc.on{border-color:#e0c27a;background:linear-gradient(120deg,color-mix(in srgb,var(--red) 30%,transparent),transparent 75%)}
+.stn{flex:1;min-width:0;min-height:46px;padding:4px 8px;border:0;background:none;position:relative}.stn b{display:block;font-size:14px;direction:ltr;text-align:end}.stn small{color:#b9aea6;font-size:12px}
+.stc.on .stn:after{content:"✓";position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;color:#e0c27a}
+.stb{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(224,194,122,.4);background:var(--g-dark);color:#f1e8df;cursor:pointer;transition:background .25s,box-shadow .25s}.stb svg{width:20px;height:20px;fill:currentColor}
+.stb.on{background:var(--g-red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 28%,transparent)}.stt button:focus-visible,.stn:focus-visible,.stb:focus-visible{outline:2px solid #e0c27a;outline-offset:2px;border-radius:var(--r-btn-s)}.stb:focus-visible{border-radius:50%}
+@media(hover:hover){.stt button:hover,.stc:hover{border-color:rgba(224,194,122,.55)}.stb:hover{background:var(--g-dark-on)}}
+#tp-snd summary{margin:18px 0 10px;cursor:pointer;color:#e0c27a;font-weight:600;font-size:14px}#tp-snd.off .stt,#tp-snd.off #stl2{opacity:.62}
+.sts{position:sticky;bottom:-20px;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding:12px 0 22px;background:var(--card);border-top:1px solid var(--line)}.sts .btn:disabled{opacity:.45;cursor:default}.sts .note{margin:0}#stmsg.dirty{color:#ffb020}#stmsg.bad{color:#ff7b7b}
+@media(max-width:560px){.stm{grid-template-columns:1fr}.stt{grid-template-columns:1fr 1fr}.stg{grid-template-columns:1fr}}

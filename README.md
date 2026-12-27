@@ -32,7 +32,7 @@
 | `.claude/skills/ui-ux-pro-max/` | مهارة تصميم لـ Claude Code من [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (v2.15.0، رخصة MIT). أداة للعمل على الموقع فقط، ولا يحمّلها الزوار |
 | `backend/update-2026-12-models.sql` | يُنفَّذ مرة واحدة في Supabase: يسمح للمالك برفع نماذج ‎.glb‎ |
 | `js/kyubi-terrain.js` | الخلفية ثلاثية الأبعاد الاختيارية (Three.js): تضاريس Wireframe حمراء داكنة مولّدة بالـ Noise تتحرك نحو المشاهد بلا نهاية، جبال بعيدة تختفي في ضباب أسود، Bloom خفيف (على الكمبيوتر)، وجزيئات حمراء. ملف مبني، لا تعدّله يدوياً: المصدر في `tools/terrain/kyubi-terrain.src.js`، ولإعادة البناء: `cd tools/terrain && npm install && npm run build` |
-| `img/logo.png`, `img/hoodie.jpg` | اللوغو وصورة المنتج |
+| `img/logo.png`, `img/logo.webp`, `img/hoodie.jpg` | اللوغو الأصلي، ونسخته الخفيفة التي يعرضها الموقع، وصورة المنتج |
 | `backend/supabase-schema.sql` | قاعدة البيانات وقواعد الحماية (RLS) على Supabase: كل زائر يصل إلى بياناته فقط، والمالك وحده يدير الموقع. جُرّبت على PostgreSQL محلية |
 | `backend/seed.sql` | نقل محتوى الموقع الحالي إلى Supabase (يُنفَّذ مرة واحدة بعد الـ schema) |
 | `SETUP-GOOGLE-SUPABASE.md` | خطوات Google Cloud وSupabase لتفعيل تسجيل الدخول |

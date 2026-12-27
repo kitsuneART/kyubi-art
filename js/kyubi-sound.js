@@ -33,11 +33,11 @@ async function preview(n,vol){if(!LIB.includes(n)||!wake())return false;const my
 /* ---------- what happened? ---------- */
 const page=h=>{h=(h||'').replace(/^#/,'');return/^(gallery|arrivals|c-)/.test(h)?'gallery':/^(i-|pg-|profile|admin)/.test(h)?h:'home'},go=p=>play(p.startsWith('i-')?'item':'page');
 const wins=()=>['#sov.on','#setp:not([hidden])','.nav nav.open','dialog[open]','#admin.on'].filter(s=>D.querySelector(s));
-let was=page(location.hash);
-addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;acted=true;if(!active()||e.target.closest('[data-quiet]'))return;const a=e.target.closest('a[href]'),b=e.target.closest('button,.btn,.ico,[data-zoom],#mainimg'),before=wins(),from=page(location.hash);if(!a&&!b||b&&b.disabled)return;wake();
-  const to=a&&a.getAttribute('href')[0]==='#'?page(a.hash):null;if(to&&to!==from){go(to);return}
+let was=page(location.hash),said=null; // said: the page a press has already sounded for
+addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;acted=true;said=null;if(!active()||e.target.closest('[data-quiet]'))return;const a=e.target.closest('a[href]'),b=e.target.closest('button,.btn,.ico,[data-zoom],#mainimg'),before=wins(),from=page(location.hash);if(!a&&!b||b&&b.disabled)return;wake();
+  const to=a&&a.getAttribute('href')[0]==='#'?page(a.hash):null;if(to&&to!==from){said=to;go(to);return}
   setTimeout(()=>{const now=page(location.hash);if(now!==from)go(now);else if(wins().some(w=>!before.includes(w)))play('open');else if(b||to)play('click')},0)},true);
-addEventListener('hashchange',()=>{const n=page(location.hash);if(n!==was&&acted)go(n);was=n}); // the back button too; right after a press the gap keeps it to one sound
+addEventListener('hashchange',()=>{const n=page(location.hash);if(n!==was&&acted&&n!==said)go(n);said=null;was=n}); // the back button too; a press on a link has sounded already, however late a slow phone gets there
 D.addEventListener('kyubi:ok',()=>play('ok'));
 
 /* the owner's settings, now and whenever they change; the chosen files (small) are fetched when the page is at rest */

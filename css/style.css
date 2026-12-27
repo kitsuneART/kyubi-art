@@ -41,8 +41,9 @@ form,.panel{background:var(--bg2);border:1px solid var(--line);padding:20px}
 input,textarea,select{width:100%;background:#0b0b0b;border:1px solid var(--line);color:var(--tx);padding:10px 12px;font:inherit;margin:4px 0 12px}
 input:focus,textarea:focus{outline:none;border-color:var(--red)}label{font-size:13px;color:var(--mut)}
 .about{display:grid;gap:30px;grid-template-columns:1fr 1fr;align-items:center}
-.seal{aspect-ratio:1;max-width:320px;margin:auto;border:1px solid var(--red);border-radius:50%;display:grid;place-items:center;font:800 28px 'Cinzel';letter-spacing:.15em;box-shadow:0 0 60px rgba(193,18,31,.2) inset;text-align:center;direction:ltr}
-.seal small{display:block;font-size:11px;color:var(--mut);letter-spacing:.3em}
+.seal{aspect-ratio:1;width:191px;max-width:100%;margin:auto;border:1px solid var(--red);border-radius:50%;display:grid;place-items:center;font:800 28px 'Cinzel';letter-spacing:.15em;box-shadow:0 0 60px rgba(193,18,31,.2) inset;text-align:center;direction:ltr}
+.seal small{display:block;font-size:11px;color:var(--mut);letter-spacing:.1em;margin-inline-end:-.1em}/* the name stays inside the circle */
+.sig{letter-spacing:.2em;color:var(--red);color:color-mix(in srgb,var(--red) 50%,#ff6a55)}/* the brand red, light enough to read on black */
 .contact{display:flex;gap:14px;flex-wrap:wrap}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:13px;text-align:center}
 footer button{background:none;border:0;color:#444;cursor:pointer;font:inherit}
@@ -190,6 +191,7 @@ header:has(nav.open) #mb .l1{transform:translateY(5px) rotate(45deg)}header:has(
  .nav nav.open a{padding:12px 4px;font-size:16px;color:#ddd5cd;border-bottom:1px solid rgba(255,255,255,.05)}
  .nav nav.open a:last-child{border-bottom:0}
 }
+@media(min-width:371px) and (max-width:400px){html[lang=en] .brand{letter-spacing:.12em}}/* the English header has a wider language button: keep 九尾 away from the search button */
 @media(max-width:370px){.brand{letter-spacing:.14em;font-size:12px}.brand .hk{display:none}.hbtn{width:34px}}
 /* Accounts (js/kyubi-auth.js): Google sign-in button, sign-out, the visitor's photo in the header */
 .gbtn{display:inline-flex;align-items:center;gap:12px;margin-top:10px;padding:12px 22px 12px 18px;border:1px solid rgba(184,149,74,.55);background:linear-gradient(180deg,rgba(20,14,15,.85),rgba(8,6,7,.85));color:#f1ece6;font:600 15px 'Cairo',sans-serif;cursor:pointer;box-shadow:0 10px 30px -12px rgba(0,0,0,.9);transition:border-color .3s,box-shadow .35s,transform .2s,background .35s}
@@ -252,3 +254,5 @@ html.rm h2.kx .kw>span{transform:none}html.rm .card.rv .ph{clip-path:none}html.r
  .hbtn:after,.hlang:after,.crumb a:after,.gsh a:after,#fl a:after,.lnk:after,#wanum:after,a.note:after{content:"";position:absolute;inset:-10px 0}
  .lnk:after{inset:-13px 0} .hbtn:after{inset:-4px 0}.hlang:after{inset:-7px 0}#wanum:after{inset:-8px 0}
 }
+/* computers with a short screen: the logo gives way so that the two buttons are on the first screen */
+@media(min-width:761px){.hero .logoimg{width:clamp(320px,calc(100vh - 330px),560px);width:clamp(320px,calc(100svh - 330px),560px)}}

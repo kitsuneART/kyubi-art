@@ -15,8 +15,8 @@ fName:"Name",fSize:"Size or intended use",fIdea:"Describe your idea",send:"Send 
 aboutP1:"KYUBI ART is an art brand for 3D design and printing, created by designer Mahmoud Badarneh.",
 aboutP2:"“Kyubi” comes from the nine-tailed fox of Japanese folklore: a symbol of mystery, power and wisdom. That spirit lives in every piece, with fine detail and the feel of Japanese tattoo art.",
 conP:"For orders and questions, message us directly.",empty:"Products will appear here soon.",ask:"Ask for price",order:"Order via WhatsApp",nw:"NEW",pr:"Price"}};
-Object.assign(T.ar,{share:"مشاركة",all:"الكل",fMsg:"الرسالة",back:"المعرض",nf:"العمل غير موجود.",cat:"التصنيف"});
-Object.assign(T.en,{share:"Share",all:"All",fMsg:"Message",back:"Gallery",nf:"Item not found.",cat:"Category"});
+Object.assign(T.ar,{share:"مشاركة",all:"الكل",fMsg:"الرسالة",fMail:"البريد الإلكتروني",sendM:"أرسل الرسالة",back:"المعرض",nf:"العمل غير موجود.",cat:"التصنيف"});
+Object.assign(T.en,{share:"Share",all:"All",fMsg:"Message",fMail:"Email",sendM:"Send message",back:"Gallery",nf:"Item not found.",cat:"Category"});
 const DEF=[['3d','الطباعة ثلاثية الأبعاد','3D Printing'],['art','الرسم والفنون','Art & Drawing'],['design','التصاميم الإبداعية','Creative Designs'],['custom','منتجات حسب الطلب','Custom Products']];let C=DEF;const catsOf=s=>s.cats&&s.cats.length?s.cats.map(c=>[c.id,c.na,c.ne]):DEF;
 const noTags=o=>Object.fromEntries(Object.entries(o&&typeof o=='object'?o:{}).map(([k,v])=>[k,String(v==null?'':v).replace(/[<>]/g,'')])),$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),su=u=>/^(\/_blob\/|img\/|data:image\/|https:\/\/)/.test(u||'')?esc(u):'';
 let lang='ar';try{lang=localStorage.getItem('kyubi_lang')||'ar'}catch(e){}
@@ -38,7 +38,7 @@ $('lang').textContent=lang=='ar'?'EN':'عربي';
 const v=vis(),f=v.filter(p=>cat=='all'||p.cat==cat),n=v.filter(p=>p.isNew),em0=`<div class="empty" style="grid-column:1/-1">${t.empty}</div>`;
 $('catTiles').innerHTML=C.map(tile).join('');
 {const l=lat(),off=!l.length||(S.hid||[]).includes('new'),g=$('newGrid'),a=document.querySelector('.nav nav a[href="#new"]');g.className='grid n'+l.length;g.innerHTML=l.map((p,i)=>i&&!(i==1&&l.length==2)?card(p):spot(p)).join('');$('new').style.display=off?'none':'';if(a)a.style.display=off?'none':''}
-const hk=su(S.logo)||'-';if($('herologo').dataset.k!==hk){$('herologo').dataset.k=hk;$('herologo').innerHTML=su(S.logo)?`<h1 style="margin:0"><img class="logoimg" src="${su(S.logo)}" alt="KYUBI ART · Mahmoud Badarneh"></h1>`:'<h1 class="logo">KYUBI <span>ART</span></h1>'}
+/* the original logo file has a light copy with the same size and look */const lgo=S.logo==='img/logo.png'?'img/logo.webp':S.logo,hk=su(lgo)||'-';if($('herologo').dataset.k!==hk){$('herologo').dataset.k=hk;$('herologo').innerHTML=su(lgo)?`<h1 style="margin:0"><img class="logoimg" src="${su(lgo)}" alt="KYUBI ART · Mahmoud Badarneh"></h1>`:'<h1 class="logo">KYUBI <span>ART</span></h1>'}
 const iu=igU(S.ig);$('wa').href=wl()?'https://wa.me/'+wl():'#contact';$('ig').href=iu?'https://www.instagram.com/'+encodeURIComponent(iu)+'/':'#contact';$('ml').href=em()?'mailto:'+em():'#contact';
 $('wa').innerHTML=WAI+' WhatsApp';$('ig').innerHTML=IGI+' Instagram';$('wanum').textContent=wl().replace(/^972/,'0');$('wanum').href=$('wa').href;$('wanum').style.display=wl()?'':'none';
 $('hsoc').innerHTML=(iu?`<a class="ico" href="${$('ig').href}" target="_blank" rel="noopener" aria-label="Instagram">${IGI}</a>`:'')+(wl()?`<a class="ico" href="${$('wa').href}" target="_blank" rel="noopener" aria-label="WhatsApp">${WAI}</a>`:'');

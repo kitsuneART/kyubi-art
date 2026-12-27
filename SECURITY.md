@@ -135,6 +135,7 @@
 
 ## 6) صيانة
 
+- **إذا أضفت ملف JavaScript إلى الصفحة:** أضفه أيضاً إلى قائمة `preload` في أعلى `index.html`، وإلا يتأخر تحميله (الاختبارات تكشف ذلك).
 - **إذا عدّلت سكربت شاشة التحميل داخل `index.html`:** يجب تحديث بصمة `sha256-…` في سطر Content-Security-Policy، وإلا لن تعمل شاشة التحميل. اطلب ذلك مني، أو احسبها بالأمر:
   `python3 -c "import re,hashlib,base64;s=open('index.html',encoding='utf8').read();m=re.search(r'<script>(/\*.*?)</script>',s,re.S);print(base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode())"`
 - **إذا غيّرت مشروع Supabase أو فعّلت `aiEndpoint`:** أضف العنوان الجديد إلى `connect-src` في نفس السطر.

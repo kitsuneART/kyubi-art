@@ -245,16 +245,17 @@ else{const i=+g.dataset.gx,n=DR.items.filter(p=>p.cat==GT[i].id).length;if(g.dat
 $('gadd').onclick=()=>{const na=$('gna').value.trim(),ne=$('gne').value.trim();if(!na&&!ne)return;GT.push({id:mkId(ne||na,GT),na:na||ne,ne:ne||na});$('gna').value=$('gne').value='';drawG()};
 $('gsv').onclick=async()=>{DR.site.cats=GT.filter(c=>c.na||c.ne).map(c=>({id:c.id,na:c.na||c.ne,ne:c.ne||c.na}));await saveDR('Saved to draft ✓');fillCats()};
 render();
+const drawn=()=>{if(!window.KYUBI_DATA){window.KYUBI_DATA=1;document.dispatchEvent(new Event('kyubi:data'))}}; // the loading screen waits for this
 (async()=>{try{db=await claude.use('db');const u=await claude.use('user');U=u;if(u)ME=await u.me();isA=!!(u&&await u.canEdit());if(isA)$('adm').style.display='';
 if(ME.id){const pb=$('pb');pb.classList.add('in');pb.title=ME.name||'';const ini=()=>{const b=document.createElement('b');b.textContent=(ME.name||'?').trim().charAt(0).toUpperCase();pb.replaceChildren(b)};if(av(ME.avatarUrl)){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=ini;im.src=ME.avatarUrl;pb.replaceChildren(im)}else ini()}
-if(db){db.doc('pub/live').onSnapshot(s=>{if(!s.exists)return;LV=s.data();const a={...SD,...(LV.site||{})},b=LV.items||[];if(BK){BK.S=a;BK.I=b}else{S=a;I=b}if(isA&&!hasDraft)DR={site:clone(LV.site||{}),items:clone(LV.items||[])};render()},()=>{});
+if(db){db.doc('pub/live').onSnapshot(s=>{if(!s.exists)return drawn();LV=s.data();const a={...SD,...(LV.site||{})},b=LV.items||[];if(BK){BK.S=a;BK.I=b}else{S=a;I=b}if(isA&&!hasDraft)DR={site:clone(LV.site||{}),items:clone(LV.items||[])};render();drawn()},drawn);
 db.doc('pub/sound').onSnapshot(s=>{sndDoc=s.exists?s.data():null;KSound.apply(sndDoc)},()=>{}); // Sound Studio: the owner's choice, for everyone
 db.collection('reviews').onSnapshot(q=>{RV={};q.docs.forEach(d=>RV[d.id]=cleanR((d.data()||{}).r));names();render()},()=>{});
 db.doc('moderation/hidden').onSnapshot(s=>{HID=new Set((s.exists&&s.data().keys)||[]);render()},()=>{});
 if(ME.id)db.doc('profiles/'+ME.id).onSnapshot(s=>{PF=s.exists?s.data():{favs:[]};render()},()=>{});
 if(isA)db.collection('profiles').onSnapshot(q=>{PFA={};q.docs.forEach(d=>PFA[d.id]=d.data());names();render()},()=>{});
 if(isA){db.doc('draft/state').onSnapshot(s=>{if(s.exists){hasDraft=true;const d=s.data();DR={site:d.site||{},items:d.items||[]}}render()},()=>{});db.collection('versions').onSnapshot(q=>{VS=q.docs.map(d=>d.data()).sort((a,b)=>b.v-a.v);stat()},()=>{})}}
-render()}catch(e){}})();
+render();if(!db)drawn()}catch(e){drawn()}})();
 
 /* buttons inside admin/preview panels (no inline onclick: keeps the Content-Security-Policy strict) */
 {const ACT={publish:()=>publish(),pvOn:()=>pvOn(),exitPv:()=>exitPv(),applyD:()=>applyD(),dsc:()=>dsc(),ed:b=>ed(b.dataset.a),dl:b=>dl(b.dataset.a,b),apBtn:b=>apBtn(b,b.dataset.a=='1'),restore:b=>restore(+b.dataset.a,b)};

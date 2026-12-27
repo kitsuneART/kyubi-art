@@ -29,6 +29,7 @@
 | `js/kyubi-model.js` | تجهيز ملف المجسم داخل المتصفح: ‎.glb‎ كما هو، ‎.gltf‎ مع ملفاته ← ‎.glb‎، ‎.stl‎ ← ‎.glb‎ بكل مثلثاته ومقاسه وباللون الذي يختاره المالك |
 | `js/kyubi-viewer.js` | عارض المجسمات (Three.js) بإضاءة بيضاء محايدة حتى لا تتغير الألوان، لا يُحمَّل إلا عند فتح المجسم. ملف مبني: المصدر في `tools/viewer/src/`، ولإعادة البناء: `cd tools/viewer && npm install && npm run build` |
 | `tools/test/site.test.mjs` | اختبارات صفحات الموقع: `node tools/test/site.test.mjs` |
+| `.claude/skills/ui-ux-pro-max/` | مهارة تصميم لـ Claude Code من [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (v2.15.0، رخصة MIT). أداة للعمل على الموقع فقط، ولا يحمّلها الزوار |
 | `backend/update-2026-12-models.sql` | يُنفَّذ مرة واحدة في Supabase: يسمح للمالك برفع نماذج ‎.glb‎ |
 | `js/kyubi-terrain.js` | الخلفية ثلاثية الأبعاد الاختيارية (Three.js): تضاريس Wireframe حمراء داكنة مولّدة بالـ Noise تتحرك نحو المشاهد بلا نهاية، جبال بعيدة تختفي في ضباب أسود، Bloom خفيف (على الكمبيوتر)، وجزيئات حمراء. ملف مبني، لا تعدّله يدوياً: المصدر في `tools/terrain/kyubi-terrain.src.js`، ولإعادة البناء: `cd tools/terrain && npm install && npm run build` |
 | `img/logo.png`, `img/hoodie.jpg` | اللوغو وصورة المنتج |

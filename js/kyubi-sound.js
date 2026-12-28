@@ -31,7 +31,7 @@ async function preview(n,vol){if(!LIB.includes(n)||!wake())return false;const my
   if(cur)try{cur.v.gain.setTargetAtTime(0,ctx.currentTime,.012);cur.a.stop(ctx.currentTime+.08)}catch(e){}cur=start(s,Math.max(0,Math.min(100,vol))/100);return s.b.duration}
 
 /* ---------- what happened? ---------- */
-const page=h=>{h=(h||'').replace(/^#/,'');return/^(gallery|arrivals|c-)/.test(h)?'gallery':/^(i-|pg-|profile|admin)/.test(h)?h:'home'},go=p=>play(p.startsWith('i-')?'item':'page');
+const page=h=>{h=(h||'').replace(/^#/,'');return/^(gallery|arrivals|deals|c-)/.test(h)?'gallery':/^(i-|pg-|profile|admin)/.test(h)?h:'home'},go=p=>play(p.startsWith('i-')?'item':'page');
 const wins=()=>['#sov.on','#setp:not([hidden])','.nav nav.open','dialog[open]','#admin.on'].filter(s=>D.querySelector(s));
 let was=page(location.hash),said=null; // said: the page a press has already sounded for
 addEventListener('click',e=>{if(!e.isTrusted||!e.target.closest)return;acted=true;said=null;if(!active()||e.target.closest('[data-quiet]'))return;const a=e.target.closest('a[href]'),b=e.target.closest('button,.btn,.ico,[data-zoom],#mainimg'),before=wins(),from=page(location.hash);if(!a&&!b||b&&b.disabled)return;wake();

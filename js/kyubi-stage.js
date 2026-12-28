@@ -8,7 +8,7 @@ const x=k=>X[typeof lang!=='undefined'&&lang==='en'?'en':'ar'][k],still=()=>R.cl
 const thumbs=()=>[...D.querySelectorAll('#prod .th [data-s]')],at=()=>Math.max(0,thumbs().findIndex(b=>b.classList.contains('on')));
 
 // the proportions of a photo: it is shown whole with round corners (css/shape.css, css/cards.css)
-const ar=i=>{if(i.naturalWidth)i.style.setProperty('--ar',(i.naturalWidth/i.naturalHeight).toFixed(4))};
+const ar=i=>{if(!i.naturalWidth)return;const v=(i.naturalWidth/i.naturalHeight).toFixed(4);i.style.setProperty('--ar',v);if(i.parentNode&&i.parentNode.classList.contains('ph'))i.parentNode.style.setProperty('--ar',v)};
 D.addEventListener('load',e=>{const i=e.target;if(i.matches&&i.matches('.big>img,.zxs img,.card .ph img'))ar(i)},true);D.querySelectorAll('.card .ph img').forEach(ar);
 
 /* ---------- photo change ---------- */

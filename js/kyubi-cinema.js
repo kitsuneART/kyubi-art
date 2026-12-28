@@ -26,17 +26,18 @@ const cv=box.querySelector('canvas'),cx=cv.getContext('2d');
 const SC={
   top:    {lx:.5, ly:.42,li:1,  fog:.75},
   new:    {lx:.82,ly:.35,li:.55,fog:.45},
+  offers: {lx:.3, ly:.4, li:.7, fog:.5},
   cats:   {lx:.2, ly:.45,li:.6, fog:.55},
   about:  {lx:.72,ly:.45,li:1,  fog:.85},
   custom: {lx:.25,ly:.5, li:.55,fog:.5},
   contact:{lx:.5, ly:.6, li:.85,fog:.8}
 };
-const KJ={new:'新',cats:'品',about:'狐',custom:'創',contact:'縁'};
+const KJ={new:'新',offers:'特',cats:'品',about:'狐',custom:'創',contact:'縁'};
 const KEYS=['lx','ly','li','fog'];
 const cur={lx:.5,ly:.42,li:1,fog:.75};let tgt={...cur},sceneIx=0;
 
 let W=0,H=0,DPR=1,mobile=false,sy=scrollY,sv=0,svs=0,t=0,last=0,raf=0,dirty=true,sparks=[],seen=new Set();
-const secs=()=>['top','new','cats','about','custom','contact'].map(id=>D.getElementById(id)).filter(e=>e&&e.offsetParent!==null);
+const secs=()=>['top','new','offers','cats','about','custom','contact'].map(id=>D.getElementById(id)).filter(e=>e&&e.offsetParent!==null);
 
 /* scene blend from the scroll position: hold a scene, then cross-fade into the next one near its end */
 function scene(){

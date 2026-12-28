@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/glass.css">
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/share.css">
+<link rel="stylesheet" href="css/offers.css">
 <!-- Fetch the scripts of the page (the same list as at the end of <body>), the database library and the logo at once.
      Without this the browser asks for them one after another, because of the Content-Security-Policy above. -->
 <link rel="preconnect" href="https://taufxhssnagzjjfabqlo.supabase.co" crossorigin>
@@ -31,6 +32,7 @@
 <link rel="preload" as="script" href="js/vendor/supabase.js">
 <link rel="preload" as="script" href="js/claude-shim.js">
 <link rel="preload" as="script" href="js/kyubi-sound.js">
+<link rel="preload" as="script" href="js/kyubi-offers.js">
 <link rel="preload" as="script" href="js/app.js">
 <link rel="preload" as="script" href="js/kyubi-share.js">
 <link rel="preload" as="script" href="js/kyubi-files.js">
@@ -68,7 +70,7 @@ if(!still)requestAnimationFrame(f);else set();
 }catch(e){R.classList.remove('ld');L.remove();D.dispatchEvent(new Event('kyubi:ready'))}})();</script>
 <header><div class="wrap nav">
 <a href="#top" class="brand" id="hb"><i></i><span>KYUBI ART</span><b class="hk" lang="ja" dir="ltr">九尾</b></a>
-<nav><a href="#new" data-t="nNew"></a><a href="#gallery" data-t="nGal"></a><a href="#custom" data-t="nCus"></a><a href="#about" data-t="nAbout"></a><a href="#contact" data-t="nCon"></a></nav>
+<nav><a href="#new" data-t="nNew"></a><a href="#offers" data-t="nOff"></a><a href="#gallery" data-t="nGal"></a><a href="#custom" data-t="nCus"></a><a href="#about" data-t="nAbout"></a><a href="#contact" data-t="nCon"></a></nav>
 <div class="hact"><button class="hbtn" id="sb" aria-label="search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg></button><button class="hbtn" id="pb" aria-label="profile" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/></svg></button><button class="hlang" id="lang">EN</button><button class="hbtn mb" id="mb" aria-label="menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M8 12h12"/><path class="l3" d="M4 17h16"/></svg></button></div>
 </div></header>
 
@@ -80,6 +82,7 @@ if(!still)requestAnimationFrame(f);else set();
 </div></div>
 
 <section id="new"><div class="wrap"><p class="nwe" data-t="newE"></p><h2 data-t="nNew"></h2><p class="lead" data-t="newP"></p><div class="grid" id="newGrid"></div><div class="nwa"><a class="btn r" href="#arrivals" data-t="newAll"></a></div></div></section>
+<section id="offers" style="display:none"><div class="wrap"><p class="nwe" data-t="offE"></p><h2 data-t="nOff"></h2><p class="lead" data-t="offP"></p><div class="grid gg" id="offGrid"></div><div class="nwa" id="offMore"><a class="btn r" href="#deals" data-t="offAll"></a></div></div></section>
 <section id="cats"><div class="wrap"><h2 data-t="nCats"></h2><p class="lead" data-t="catP"></p><div class="grid" id="catTiles"></div><div style="margin-top:36px;text-align:center"><a class="btn r" href="#gallery" data-t="viewG"></a></div></div></section>
 
 
@@ -118,6 +121,9 @@ if(!still)requestAnimationFrame(f);else set();
 <fieldset class="fx"><legend>مجسم ثلاثي الأبعاد (اختياري) · 3D model</legend><label class="fxd" id="pglbd">أضف ملف المجسم<small>GLB أو GLTF (مع ملفاته) أو STL، حتى 25MB. بدونه يُعرض المنتج بالصور كالعادة.</small><input id="pglb" type="file" multiple></label><div class="fxv" id="pglbv" hidden></div>
 <div class="fxs" id="pstl" hidden><label>لون القطعة الحقيقي<br><input type="color" id="pcol" value="#9a9a9a"></label><label>السطح<br><select id="pfin"><option value="matte">مطفي</option><option value="gloss">لامع</option></select></label><button type="button" class="btn sm" data-turn="x">أدِر للأمام</button><button type="button" class="btn sm" data-turn="z">أدِر للجانب</button><button type="button" class="btn sm" data-turn="y">لُفّ حول نفسه</button><button type="button" class="btn r sm" id="pconv">تحويل ورفع</button></div>
 <p class="note" id="pglbs" role="status"></p><div class="fxx" id="pglbx" hidden><button type="button" class="btn sm" data-x="see">معاينة المجسم</button><button type="button" class="btn sm" data-x="col">تغيير اللون أو الوضع</button><button type="button" class="btn sm" data-x="del">إزالة المجسم</button></div></fieldset><br>
+<fieldset class="fx" id="ofset"><legend>تخفيض مؤقت (اختياري) · Sale</legend><label><input type="checkbox" id="ofOn" style="margin:0 6px">فعّل تخفيضاً على هذا المنتج</label>
+<div id="ofBox" hidden><div class="two"><div><label for="ofOr">السعر الأصلي (نفس خانة Price)</label><input id="ofOr" inputmode="decimal" autocomplete="off"></div><div></div><div><label for="ofPr">سعر التخفيض</label><input id="ofPr" inputmode="decimal" autocomplete="off"></div><div><label for="ofPc">أو نسبة الخصم %</label><input id="ofPc" inputmode="decimal" autocomplete="off"></div>
+<div><label for="ofFr">يبدأ (فارغ = فور النشر)</label><input id="ofFr" type="datetime-local"></div><div><label for="ofTo">ينتهي (فارغ = بلا نهاية)</label><input id="ofTo" type="datetime-local"></div></div><p class="note">الأوقات بتوقيت جهازك. ينتهي التخفيض وحده ويرجع السعر الأصلي تلقائياً.</p><button type="button" class="btn sm" id="ofDel" hidden>إلغاء التخفيض</button></div><p class="note" id="ofMsg" role="status"></p></fieldset><br>
 <label><input type="checkbox" id="pnew" style="margin:0 6px">علامة NEW ما دام مثبتاً</label> <label><input type="checkbox" id="pshow" checked style="margin:0 6px">Visible · ظاهر للزوار</label> <label><input type="checkbox" id="plat" checked style="margin:0 6px">يظهر في «وصل حديثاً» 30 يوماً</label> <label><input type="checkbox" id="ppin" style="margin:0 6px">📌 ثبّته في «وصل حديثاً» بعد 30 يوماً</label><br><br>
 <button class="btn r sm" type="submit">Save item</button> <button class="btn sm" type="button" id="pcancel">Clear</button></form>
 <h3 style="margin-top:26px">Items</h3><div id="plist"></div></div>
@@ -138,6 +144,7 @@ if(!still)requestAnimationFrame(f);else set();
 <script src="js/kyubi-auth.js"></script>
 <script src="js/claude-shim.js"></script>
 <script src="js/kyubi-sound.js"></script>
+<script src="js/kyubi-offers.js"></script>
 <script src="js/app.js"></script>
 <script src="js/kyubi-share.js"></script>
 <script src="js/kyubi-files.js"></script>

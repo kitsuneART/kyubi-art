@@ -7,16 +7,16 @@
 .wrap.pgw{max-width:1480px;padding-inline:clamp(20px,3vw,48px)}.pg{grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:clamp(28px,4vw,72px);padding-top:16px}
 .big{--mx:50%;aspect-ratio:auto;height:clamp(420px,calc(100vh - 220px),900px);max-height:none;border:0;box-shadow:none;background:none;isolation:isolate;touch-action:pan-y pinch-zoom}
 .big:before{content:"";position:absolute;inset:-6% -10% 0;z-index:-1;background:radial-gradient(46% 62% at var(--mx) 0,rgba(255,226,196,.2),transparent 72%),radial-gradient(44% 22% at 50% 90%,rgba(193,18,31,.26),transparent 78%),radial-gradient(48% 56% at 50% 48%,rgba(46,27,27,.7),transparent 100%)}
-.big>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7));cursor:zoom-in}.big:hover>img{transform:none}.big>.gst{pointer-events:none}
+.big>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7));cursor:zoom-in}.big>.gst{pointer-events:none}
 .noi{font:600 clamp(26px,5vw,54px) 'Cinzel',serif;letter-spacing:.3em;color:rgba(184,149,74,.35)}.is3 .noi{display:none}
-.big .pnv,.pzm,.v3c button{width:46px;height:46px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,5,6,.72);color:#fff;cursor:pointer;transition:border-color .25s,background .25s}.big .pnv{margin-top:-23px}.pzm:hover,.v3c button:hover{border-color:var(--gold2);background:rgba(8,5,6,.95)}
+.big .pnv,.pzm,.v3c button{width:46px;height:46px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,5,6,.72);color:#fff;cursor:pointer;transition:border-color .25s,background .25s}.big .pnv{margin-top:-23px}
 .pzm{position:absolute;z-index:2;bottom:14px;inset-inline-end:14px;display:grid;place-items:center;padding:0}.pzm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .cnt{font:600 13px 'Cinzel',serif;letter-spacing:.12em;color:var(--gold2)}.big>.cnt{position:absolute;z-index:2;bottom:26px;right:18px;pointer-events:none;text-shadow:0 1px 6px #000}
 html[dir=ltr] .big>.cnt{right:auto;left:18px}
 .is3>.pzm,.is3>.cnt{visibility:hidden}.v3n{bottom:auto;top:16px;padding:6px 14px;background:rgba(8,5,6,.72);max-width:92%;white-space:normal;text-align:center}
 .v3c{position:absolute;z-index:3;bottom:14px;inset-inline-end:14px;display:flex;gap:8px}.v3c button{font:400 20px/1 system-ui,sans-serif;padding:0}
 .big .v3{animation:kin .9s ease both}.big:fullscreen{background:radial-gradient(70% 70% at 50% 35%,#241617,#070405 85%);height:100vh}
-.pgm .th{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:16px}.th button[data-s]{padding:0;width:72px;height:72px;border:1px solid rgba(255,255,255,.14);background:none;overflow:hidden;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s}.th button[data-s] img{width:100%;height:100%;border:0;margin:0;opacity:1;object-fit:cover;display:block}.th button[data-s]:hover{opacity:.85}.th button[data-s].on{opacity:1;border-color:var(--gold2)}
+.pgm .th{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:16px}.th button[data-s]{padding:0;width:72px;height:72px;border:1px solid rgba(255,255,255,.14);background:none;overflow:hidden;cursor:pointer;opacity:.55;transition:opacity .3s,border-color .3s}.th button[data-s] img{width:100%;height:100%;border:0;margin:0;opacity:1;object-fit:cover;display:block}@media(hover:hover){.th button[data-s]:hover{opacity:.85}}.th button[data-s].on{opacity:1;border-color:var(--gold2)}
 .v3b{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-color:var(--gold);font:600 15px 'Cairo',sans-serif;color:#fff;background:rgba(13,9,10,.85)}.v3b svg{width:22px;height:22px;fill:none;stroke:var(--gold2);stroke-width:1.4;stroke-linejoin:round}
 
 /* the lights come up, then the words */

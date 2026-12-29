@@ -204,7 +204,7 @@ $('ins').innerHTML=`<h3>Stats</h3><p>Items ${its.length} · Out of stock ${its.f
 // search
 const nz=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim();
 function srch(q){q=nz(q);if(!q)return null;const ws=q.split(/\s+/);return vis().map(p=>{const c=C.find(x=>x[0]==p.cat)||[],hay=nz([p.na,p.ne,p.kw,p.da,p.de,c[1],c[2]].join(' '));if(!ws.every(w=>hay.includes(w)))return null;let sc=ws.length;if(nz(p.na).includes(q)||nz(p.ne).includes(q))sc+=5;return [sc,p]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).slice(0,10)}
-function drawS(){const r=srch($('sq').value);$('sres').innerHTML=r==null?'':r.length?r.map(p=>`<a class="sr" href="#i-${esc(p.id)}">${su((p.imgs||[])[0])?`<img src="${su(p.imgs[0])}" alt="">`:'<img alt="">'}<div><b>${esc(nm(p))}</b><br><small>${esc(cl(p.cat))} · ${pr(p)}</small></div></a>`).join(''):`<p class="note" style="margin-top:14px">${T[lang].nores}</p>`}
+function drawS(){const r=srch($('sq').value);$('sres').innerHTML=r==null?'':r.length?r.map(p=>`<a class="sr" href="#i-${esc(p.id)}">${pic0(p)?`<img src="${pic0(p)}" alt="">`:'<img alt="">'}<div><b>${esc(nm(p))}</b><br><small>${esc(cl(p.cat))} · ${pr(p)}</small></div></a>`).join(''):`<p class="note" style="margin-top:14px">${T[lang].nores}</p>`}
 const oS=()=>{$('sq').placeholder=T[lang].sph;$('sov').classList.add('on');$('sq').focus();drawS()},cS=()=>$('sov').classList.remove('on');
 $('sb').onclick=oS;$('sx').onclick=cS;$('sq').oninput=drawS;$('sov').addEventListener('click',e=>{if(e.target.closest('.sr'))cS()});addEventListener('keydown',e=>{if(e.key=='Escape')cS()});
 $('pb').onclick=()=>{location.hash='profile'};

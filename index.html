@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/share.css">
 <link rel="stylesheet" href="css/offers.css">
+<link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/motion.css">
 <!-- Fetch the scripts of the page (the same list as at the end of <body>), the database library and the logo at once.
      Without this the browser asks for them one after another, because of the Content-Security-Policy above. -->
@@ -39,6 +40,7 @@
 <link rel="preload" as="script" href="js/kyubi-files.js">
 <link rel="preload" as="script" href="js/kyubi-stage.js">
 <link rel="preload" as="script" href="js/kyubi-gallery.js">
+<link rel="preload" as="script" href="js/kyubi-nav.js">
 <link rel="preload" as="script" href="js/kyubi-scene.js">
 <link rel="preload" as="script" href="js/kyubi-cinema.js">
 <link rel="preload" as="image" type="image/webp" href="img/logo.webp">
@@ -100,7 +102,7 @@ if(!still)requestAnimationFrame(f);else set();
 <div class="contact"><a class="btn r" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="ig" target="_blank" rel="noopener">Instagram</a><a class="btn" id="ml">Email</a></div><p><a id="wanum" target="_blank" rel="noopener" style="font:600 22px Cinzel;letter-spacing:.12em"></a></p><form id="mf"><label for="mn" data-t="fName"></label><input id="mn" required><label for="me" data-t="fMail"></label><input id="me" type="email" required><label for="mm" data-t="fMsg"></label><textarea id="mm" rows="4" required></textarea><button class="btn r" type="submit" data-t="sendM"></button></form></div></section>
 
 </div><div id="prod"></div>
-<div id="sov"><div class="sbox"><button class="x" id="sx">×</button><input id="sq" autocomplete="off"><div id="sres"></div></div></div><button id="btt" aria-label="Back to top">↑</button><div id="toast"></div>
+<div id="sov" role="dialog" aria-modal="true"><div class="sbox"><div class="sbar"><div class="sf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20 20"/></svg><input id="sq" type="search" enterkeyhint="search" autocomplete="off"></div><button class="x" id="sx" type="button">×</button></div><div id="sres" aria-live="polite"></div></div></div><button id="btt" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><div id="toast" role="status"></div>
 <div id="pvbar"><span>Preview · معاينة (لم يُنشر)</span> <button class="btn sm" data-on="applyD">حفظ كمسودة</button> <button class="btn r sm" data-on="publish">Publish / نشر</button> <button class="btn sm" data-on="exitPv">رجوع</button></div>
 <div class="wv"></div><footer><div class="wrap">© <span id="yr"></span> KYUBI ART · Mahmoud Badarneh <button id="adm" style="display:none">⚙</button><div id="fl" style="margin-top:8px"></div></div></footer>
 
@@ -151,6 +153,7 @@ if(!still)requestAnimationFrame(f);else set();
 <script src="js/kyubi-files.js"></script>
 <script src="js/kyubi-stage.js"></script>
 <script src="js/kyubi-gallery.js"></script>
+<script src="js/kyubi-nav.js"></script>
 <script src="js/kyubi-scene.js"></script>
 <script src="js/kyubi-cinema.js"></script>
 </body>

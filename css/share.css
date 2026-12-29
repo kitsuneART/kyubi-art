@@ -7,7 +7,7 @@
 /* a card is one link (its name, stretched over the card) and one share button above it */
 .card:not(.tile) h3 a{color:inherit;text-decoration:none}.card:not(.tile,.spot) h3 a:after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--r-card)}.card:not(.tile) h3 a:focus-visible{outline:0}.card:not(.tile):has(h3 a:focus-visible){border-color:var(--gold2);outline:2px solid var(--gold2);outline-offset:2px}
 
-.shd{width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid rgba(224,194,122,.26);border-radius:var(--r-card);color:#f1e8df;background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--red) 24%,transparent),transparent 72%),#0e090a;box-shadow:0 40px 90px -20px #000;overflow:auto}
+.shd{width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid rgba(224,194,122,.26);border-radius:var(--r-pop);color:#f1e8df;background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--red) 24%,transparent),transparent 72%),#0e090a;box-shadow:0 40px 90px -20px #000;overflow:auto}
 .shd::backdrop{background:rgba(4,2,2,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}html:not(.rm) .shd[open]{animation:shin .38s cubic-bezier(.2,.7,.2,1)}@keyframes shin{from{opacity:0;transform:translateY(18px)}}
 .shb{padding:18px 20px 20px}.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.shh h3{margin:0;font-size:19px}
 .shx{width:44px;height:44px;margin:-8px;margin-inline-start:0;border:0;border-radius:50%;background:none;color:#d8ccc1;font-size:16px;cursor:pointer}

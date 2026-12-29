@@ -28,8 +28,7 @@ html[dir=rtl] .spot .price,html[dir=rtl] .price{font-family:'Cairo',sans-serif}
 #cats{padding:clamp(60px,9vw,110px) 0}
 #catTiles{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
 .tile{min-height:320px;display:flex;align-items:flex-end;padding:0;border:1px solid var(--hair);overflow:hidden;background:linear-gradient(180deg,#1b1213,#0a0607)}
-.tile:hover{border:1px solid var(--red)}
-.tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}.tile:hover>img{transform:scale(1.06)}
+.tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .tile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,3,3,.92));pointer-events:none}
 .tile.nop:after{background:radial-gradient(70% 45% at 50% 0%,color-mix(in srgb,var(--red) 26%,transparent),transparent)}
 .tile .cb{position:relative;z-index:1;width:100%;padding:22px 20px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -51,9 +50,9 @@ html[dir=rtl] .spot .price,html[dir=rtl] .price{font-family:'Cairo',sans-serif}
 .pgw{padding-top:26px;padding-bottom:90px}.crumb{display:flex;gap:10px;font-size:14px;color:var(--soft)}.crumb i{opacity:.4;font-style:normal}.crumb a:hover{color:#fff}
 .pg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(26px,5vw,64px);padding:22px 0 60px;align-items:start}
 .pgm{position:sticky;top:84px;min-width:0}.big{max-height:86vh;width:100%}.big img{min-height:0}
-.pnv{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,5,6,.75);color:#fff;font:400 24px/1 sans-serif;cursor:pointer}.pnv:hover{border-color:var(--red)}.pnv.pv{inset-inline-start:12px}.pnv.nx{inset-inline-end:12px}
+.pnv{position:absolute;top:50%;z-index:2;width:42px;height:42px;margin-top:-21px;border-radius:50%;border:1px solid var(--hair);background:rgba(8,5,6,.75);color:#fff;font:400 24px/1 sans-serif;cursor:pointer}.pnv.pv{inset-inline-start:12px}.pnv.nx{inset-inline-end:12px}
 .th{gap:10px;margin-top:12px}.th img,.v3b{width:72px;height:72px;border:1px solid rgba(255,255,255,.14);opacity:.65;transition:opacity .25s,border-color .25s}.th img:hover,.th img.on{opacity:1}.th img.on{border-color:var(--gold)}
-.v3b{opacity:1;width:auto;min-width:72px;padding:0 12px;background:#0d090a;color:var(--gold2);font:600 14px 'Cinzel','Cairo',serif;cursor:pointer}.v3b:hover,.v3b.on{border-color:var(--red);color:#fff}
+.v3b{opacity:1;width:auto;min-width:72px;padding:0 12px;background:#0d090a;color:var(--gold2);font:600 14px 'Cinzel','Cairo',serif;cursor:pointer}.v3b.on{border-color:var(--red);color:#fff}
 .is3>img,.is3>.pnv{visibility:hidden}.big .v3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.big .v3:active{cursor:grabbing}.v3n{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;font:400 13px 'Cairo',sans-serif;color:var(--soft);pointer-events:none;white-space:nowrap}
 .pgi h2{font-size:clamp(32px,4.6vw,56px);line-height:1.2}.pgi>.price{font-size:26px;margin:18px 0 26px}.pgi h4{margin:0 0 6px;color:var(--gold);font-size:14px;font-weight:600}.pds{white-space:pre-line;font-weight:400;font-size:17px;color:#ddd5cd;margin:0 0 24px;overflow-wrap:anywhere}
 .pgi .mt br{display:none}.pgi .note{color:var(--soft);font-size:13.5px}.brand i{flex:none}

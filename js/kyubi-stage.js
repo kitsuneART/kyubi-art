@@ -22,11 +22,13 @@ function swap(m,b,dir){const amb=D.querySelector('.amb img'),box=m.parentNode;bo
     m.animate([{opacity:0,transform:`translateX(${4*s}%) scale(1.035)`},{opacity:1,transform:'none'}],{duration:900,easing:'cubic-bezier(.2,.7,.2,1)'})})}}
 const go=d=>{const l=thumbs();if(l.length>1)showIm(l[(at()+d+l.length)%l.length],d)};
 
-/* ---------- opening a product: its picture travels from the card to the stage ---------- */
-D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#site a[href^="#i-"],#prod a[href^="#i-"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||still()||!D.startViewTransition||a.hash===location.hash)return;
-  const pic=(a.closest('.card')||a).querySelector('.ph img');if(!pic)return;e.preventDefault();pic.style.viewTransitionName='kpic';
-  const v=D.startViewTransition(async()=>{pic.style.viewTransitionName='';const ok=new Promise(r=>{addEventListener('hashchange',()=>setTimeout(r,0),{once:true});setTimeout(r,600)});location.hash=a.hash;await ok;const m=E('mainimg');if(m){R.classList.add('kvt');m.style.viewTransitionName='kpic';await Promise.race([m.decode().catch(()=>{}),new Promise(r=>setTimeout(r,500))])}});
-  v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>{R.classList.remove('kvt');const m=E('mainimg');if(m)m.style.viewTransitionName='';pic.style.viewTransitionName=''})});
+/* ---------- between pages ---------- */
+/* opening a product: its picture travels from the card to the stage; from the path above the product back to the gallery: from the stage to its card */
+let fly=false;
+D.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#site a[href^="#i-"],#prod a[href^="#i-"],#prod .crumb a');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||still()||!D.startViewTransition||a.hash===location.hash)return;
+  const home=!!a.closest('.crumb'),id=location.hash,pic=home?E('mainimg'):(a.closest('.card')||a).querySelector('.ph img');if(!pic||pic.closest('.is3'))return;e.preventDefault();pic.style.viewTransitionName='kpic';fly=true;let m=null;
+  const v=D.startViewTransition(async()=>{pic.style.viewTransitionName='';const ok=new Promise(r=>{addEventListener('hashchange',()=>setTimeout(r,0),{once:true});setTimeout(r,600)});location.hash=a.hash;await ok;if(home){D.querySelectorAll('#prod .rv').forEach(c=>{const r=c.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)c.classList.add('in')});m=[...D.querySelectorAll('#galGrid .card')].filter(c=>c.querySelector('a[href="'+id+'"]')).map(c=>c.querySelector('.ph img')).find(i=>{const r=i&&i.getBoundingClientRect();return r&&r.top<innerHeight*.8&&r.bottom>80})}else m=E('mainimg');R.classList.add('kvt');if(m){m.style.viewTransitionName='kpic';await Promise.race([m.decode().catch(()=>{}),new Promise(r=>setTimeout(r,250))])}});
+  v.ready.catch(()=>{});v.finished.catch(()=>{}).then(()=>{fly=false;R.classList.remove('kvt');if(m)m.style.viewTransitionName='';pic.style.viewTransitionName=''})});
 
 /* ---------- 3D ---------- */
 let close=null,seq=0;
@@ -41,6 +43,9 @@ async function start(btn){const b=E('stagebox'),p=I.find(i=>String(i.id)===btn.d
 D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-v3]');if(b)b.classList.contains('on')?stop():start(b)});
 D.addEventListener('kyubi:image',stop);addEventListener('hashchange',stop);
 
+/* the full-screen photo grows a little as it opens and settles back as it closes */
+const grow=(d,on)=>{const k=[{opacity:0,transform:'scale(.955)'},{opacity:1,transform:'none'}],o={duration:on?300:200,easing:on?'cubic-bezier(.2,.7,.2,1)':'ease-in',fill:'both'};if(!on)k.reverse();d.querySelector('.zxs').animate(k,on?{...o,fill:'none'}:o);return d.animate(k.map(x=>({opacity:x.opacity})),o)};
+
 /* ---------- full-screen photo: wheel, pinch, double tap, drag, arrows ---------- */
 let z=null;
 function zoom(){const l=thumbs(),m=E('mainimg');if(!m||z)return;let i=at(),s=1,px=0,py=0,far=5;const d=D.createElement('dialog');d.className='zx';d.setAttribute('aria-label',x('zoom'));const many=l.length>1;
@@ -51,7 +56,7 @@ function zoom(){const l=thumbs(),m=E('mainimg');if(!m||z)return;let i=at(),s=1,p
   const by=(f,cx,cy,ease)=>{const r=st.getBoundingClientRect(),ox=(cx==null?r.width/2:cx-r.left)-r.width/2,oy=(cy==null?r.height/2:cy-r.top)-r.height/2,n=clamp(s*f,1,far),k=n/s;px=ox-(ox-px)*k;py=oy-(oy-py)*k;s=n;set(ease)};
   const load=()=>{const b=l[i],u=b?b.dataset.s:m.dataset.f||m.src;im.src=b?b.dataset.m||u:m.src;im.alt=m.alt;im.dataset.f=u;s=1;px=py=0;im.style.transform='';sharpen(im);cnt.textContent=many?`${i+1} / ${l.length}`:'';set()};im.onload=()=>set();
   const step=n=>{if(!many)return;i=(i+n+l.length)%l.length;load();if(!still())im.animate([{opacity:0},{opacity:1}],{duration:380})};
-  const shut=()=>{if(off)return;off=true;const b=thumbs()[i];if(b&&i!==at())showIm(b);const end=()=>{d.close();d.remove();z=null};still()?end():d.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=end};
+  const shut=()=>{if(off)return;off=true;const b=thumbs()[i];if(b&&i!==at())showIm(b);const end=()=>{d.close();d.remove();z=null};still()?end():grow(d,false).onfinish=end};
   d.addEventListener('cancel',e=>{e.preventDefault();shut()});
   d.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.z;if(!k)return;k==='shut'?shut():k==='inn'?by(1.6,null,null,1):k==='out'?by(1/1.6,null,null,1):step(+k)});
   d.addEventListener('keydown',e=>{const a={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(a){e.preventDefault();if(s>1.01){px+=a[0]*80;py+=a[1]*80;set(1)}else if(a[0])step(a[0]*(rtl()?1:-1))}else if(e.key==='+'||e.key==='=')by(1.4,null,null,1);else if(e.key==='-')by(1/1.4,null,null,1)});
@@ -62,7 +67,7 @@ function zoom(){const l=thumbs(),m=E('mainimg');if(!m||z)return;let i=at(),s=1,p
   const up=e=>{if(!pt.delete(e.pointerId))return;pinch=0;if(pt.size||!single||e.type==='pointercancel')return;const dx=e.clientX-sx,dy=e.clientY-sy;
     if(moved<8){if(e.timeStamp-last<320){last=0;if(s>1.01){s=1;set(1)}else by(2.6,e.clientX,e.clientY,1)}else{last=e.timeStamp}}else if(s<=1.01){if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))step((dx>0)===rtl()?1:-1);else if(dy>90)shut()}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-  z={shut:()=>{off=true;d.close();d.remove();z=null},set};D.body.append(d);d.tabIndex=-1;d.showModal();d.focus();load();if(!still())d.animate([{opacity:0},{opacity:1}],{duration:280})}
+  z={shut:()=>{off=true;d.close();d.remove();z=null},set};D.body.append(d);d.tabIndex=-1;d.showModal();d.focus();load();if(!still())grow(d,true)}
 D.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('[data-zoom]')||e.target.id==='mainimg'))zoom()});
 addEventListener('hashchange',()=>{if(z)z.shut()});addEventListener('resize',()=>{if(z)z.set()});
 
@@ -72,6 +77,8 @@ function ready(){const b=E('stagebox');if(!b||b._ks)return;b._ks=1;if(close||b.c
   b.addEventListener('touchend',e=>{if(!t)return;const c=e.changedTouches[0],dx=c.clientX-t[0],dy=c.clientY-t[1];t=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)go((dx>0)===rtl()?1:-1)},{passive:true});
   b.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||still())return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')});
   const v=D.querySelector('#prod [data-v3]');if(v&&!m)start(v)} // a product with a model and no photo opens its model
-if(typeof window.route==='function'){const r0=window.route;window.route=function(){const v=r0.apply(this,arguments);ready();return v}}
+/* any other change of page: the new page fades in. It is complete and usable from the first moment */
+const kind=()=>{const h=location.hash.slice(1);return!D.body.classList.contains('pp')?'':/^(gallery|arrivals|deals|c-.*)$/.test(h)?'list':h};let page=kind();
+if(typeof window.route==='function'){const r0=window.route;window.route=function(){const v=r0.apply(this,arguments),k=kind();ready();if(k!==page){page=k;const p=E(k?'prod':'site');if(p&&!fly&&!still())p.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.7,.2,1)'})}return v}}
 if(typeof window.render==='function'){const r0=window.render;window.render=function(){const v=r0.apply(this,arguments);ready();if(close&&!D.querySelector('#stagebox .v3'))stop();return v}}
 ready();return{swap,go}})();

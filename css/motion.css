@@ -1,0 +1,39 @@
+/* KYUBI ART: how windows, panels and lists open and close. Movement only: opening, closing and focus stay in the scripts, so everything
+   works the same without it (older browsers, reduced motion). A window that is closing no longer takes clicks.
+   Buttons: css/glass.css. Cards: css/cards.css. Appearing on scroll: .rv in css/style.css. Scroll scenes: js/kyubi-cinema.js. */
+@media(prefers-reduced-motion:no-preference){
+html:not(.rm){--in:.26s;--soft-e:cubic-bezier(.2,.7,.2,1)}
+
+/* search and the owner's panel: the page dims, the content rises a little */
+html:not(.rm) :is(#sov,.admin){opacity:0;pointer-events:none;transition:opacity .2s,display .2s allow-discrete}
+html:not(.rm) :is(#sov,.admin).on{opacity:1;pointer-events:auto}
+html:not(.rm) :is(#sov .sbox,.admin .abox){translate:0 -10px;transition:translate var(--in) var(--soft-e)}
+html:not(.rm) :is(#sov,.admin).on>:is(.sbox,.abox){translate:0}
+@starting-style{html:not(.rm) :is(#sov,.admin).on{opacity:0}html:not(.rm) :is(#sov,.admin).on>:is(.sbox,.abox){translate:0 -10px}}
+
+/* settings: opens from its button */
+html:not(.rm) #setp{transform-origin:50% 0;transition:opacity .2s,translate var(--in) var(--soft-e),scale var(--in) var(--soft-e),display .2s allow-discrete}
+html:not(.rm) #setp[hidden]{opacity:0;translate:0 -8px;scale:.98;pointer-events:none}
+@starting-style{html:not(.rm) #setp:not([hidden]){opacity:0;translate:0 -8px;scale:.98}}
+
+/* the lists of the select boxes (where the browser lets us draw them) */
+html:not(.rm) select::picker(select){transition:opacity .18s,translate .2s var(--soft-e)}
+@starting-style{html:not(.rm) select::picker(select){opacity:0;translate:0 -6px}}
+
+/* sharing: a window on computers, a sheet from the lower edge on phones */
+html:not(.rm) .shd{opacity:0;translate:0 14px;transition:opacity .2s,translate var(--in) var(--soft-e),display .24s allow-discrete,overlay .24s allow-discrete}
+html:not(.rm) .shd[open]{opacity:1;translate:0}
+html:not(.rm) .shd::backdrop{opacity:0;transition:opacity .24s,display .24s allow-discrete,overlay .24s allow-discrete}html:not(.rm) .shd[open]::backdrop{opacity:1}
+@starting-style{html:not(.rm) .shd[open]{opacity:0;translate:0 14px}html:not(.rm) .shd[open]::backdrop{opacity:0}}
+
+/* a short message */
+html:not(.rm) #toast{translate:0 10px;transition:opacity .25s,translate var(--in) var(--soft-e)}html:not(.rm) #toast.on{translate:0}
+
+/* the menu of phones and tablets */
+@media(max-width:1000px){
+ html:not(.rm) .nav nav{opacity:0;translate:0 -8px;pointer-events:none;transition:opacity .2s,translate var(--in) var(--soft-e),display .2s allow-discrete}
+ html:not(.rm) .nav nav.open{opacity:1;translate:0;pointer-events:auto}
+ @starting-style{html:not(.rm) .nav nav.open{opacity:0;translate:0 -8px}}
+}
+@media(max-width:560px){html:not(.rm) .shd{translate:0 60px}@starting-style{html:not(.rm) .shd[open]{translate:0 60px}}}
+}

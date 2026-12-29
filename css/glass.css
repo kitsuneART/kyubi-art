@@ -39,8 +39,13 @@ input::file-selector-button{background:var(--g-dark);border-color:var(--g-line)}
  .big .pnv:hover,.zx .pnv:hover,.pzm:hover,.v3c button:hover,.zxb button:hover{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 50%),rgba(12,7,8,.48)}
  .btn:hover:after,.gbtn:hover:after,.v3b:hover:after{opacity:1}
 }
-/* a short, quiet answer to a press, the only one on a phone */
-.btn,.gbtn,.v3b,.gout,.pnv,.pzm,.v3c button,.zxb button,.shr:before,.sho i,.soc .ico,.x{transition-property:background,color,border-color,box-shadow,translate,transform,scale,opacity}
-:is(.btn,.gbtn,.v3b,.gout,.pnv,.pzm,.v3c button,.zxb button,.soc .ico,.x):active,.shr:active:before,.sho:active i{scale:.965}.btn:active,.gbtn:active{transform:none}
+/* the same movement for every button and icon: light and lift within a quarter of a second; a press answers at once and springs back */
+:is(.btn,.gbtn,.v3b,.gout,.hlang,.pnv,.pzm,#btt,.v3c button,.zxb button,.sho i,.soc .ico,.x,.shx,.seg button,.stt button,.stb,.th button[data-s],.gt),.hbtn:before,.shr:before{
+ transition-property:background,color,border-color,box-shadow,opacity,transform,translate,scale;transition-duration:.24s,.2s,.24s,.3s,.25s,.3s,.3s,.26s;
+ transition-timing-function:ease,ease,ease,ease,ease,var(--ease),var(--ease),cubic-bezier(.3,1.5,.5,1)}
+:is(.btn,.gbtn,.v3b,.gout,.hlang,.seg button,.gt):active{scale:.975;transition-duration:.08s}:is(.pnv,.pzm,#btt,.v3c button,.zxb button,.soc .ico,.x,.shx,.stb,.th button[data-s]):active,.hbtn:active:before,.shr:active:before,.sho:active i{scale:.92;transition-duration:.08s}
+.btn:active,.gbtn:active{transform:none}:is(.pct .btn.r,.pgm .v3b,.shl .btn,form .btn.r):active{scale:.99} /* wide ones: less, so a press on the edge still counts */
+.btn:before{transition-duration:.6s}
+:is(.hbtn,.shr,.pzm,.soc .ico,.sho,.v3b) svg{transition:scale .25s var(--ease)}@media(hover:hover){:is(.hbtn,.shr,.pzm,.soc .ico,.sho,.v3b):hover svg{scale:1.08}}
 @media(hover:none){.btn:active,.gbtn:active,.v3b:active{background:var(--g-dark-on);border-color:var(--g-line-on)}.btn.r:active{background:var(--g-red-on)}}
 .btn:disabled{opacity:.5;cursor:default}

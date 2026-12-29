@@ -6,6 +6,7 @@
      - each section is a "scene": the light and the fog glide to that scene's place and mood as it arrives
      - headings reveal word by word, a red brush cut opens each scene, a faint kanji drifts behind it
      - product and category images open with a reveal and move with a light parallax / zoom while in view
+   Appearing on scroll is started by the watcher in js/app.js (.rv/.in); windows and buttons are in css/motion.css and css/glass.css.
    Only reads the page: products, texts, sign-in, admin and data are untouched. Pauses in background tabs and on the
    product page, is lighter on phones, and turns itself off with prefers-reduced-motion or the on-page motion toggle. */
 (()=>{'use strict';
@@ -47,13 +48,15 @@ function scene(){
   const a=SC[L[i].id],b=SC[(L[i+1]||L[i]).id],m=sm((f-.55)/.45);
   KEYS.forEach(k=>tgt[k]=lerp(a[k],b[k],m));sceneIx=i+m;
   if(rtl)tgt.lx=1-tgt.lx;
-  // per-section values for CSS: --sp (-1 above … 0 centred … 1 below) and the brush cut that opens each scene
+  // values for CSS: --sp (-1 above … 0 centred … 1 below) and the brush cut that opens each scene. Written on the two elements that
+  // use them, not on the section: a value on the section makes the browser work through everything inside it on every frame
   L.forEach(e=>{const r=e.getBoundingClientRect();if(r.bottom<-H||r.top>2*H)return;
-    e.style.setProperty('--sp',clamp((r.top+r.height/2-vc)/H,-1.5,1.5).toFixed(3));
-    e.style.setProperty('--cut',sm((H-r.top)/(H*.55)).toFixed(3))});
+    const o=e.querySelector(':scope>.kc-kj'),c=e.querySelector(':scope>.kc-cut');
+    if(o)o.style.setProperty('--sp',clamp((r.top+r.height/2-vc)/H,-1.5,1.5).toFixed(3));
+    if(c)c.style.setProperty('--cut',sm((H-r.top)/(H*.55)).toFixed(3))});
   box.style.setProperty('--s',sceneIx.toFixed(3));
   // hero exit: each line stays clear while it is read, then drifts and fades only as it reaches the header (and comes back on the way up)
-  const hero=D.getElementById('top');if(hero)hero.style.setProperty('--hx',clamp(-hero.getBoundingClientRect().top/(hero.offsetHeight*.7),0,1).toFixed(3));
+  const hero=D.getElementById('top');if(hero){const v=clamp(-hero.getBoundingClientRect().top/(hero.offsetHeight*.7),0,1).toFixed(3);hero.querySelectorAll('.sub,.kj').forEach(e=>e.style.setProperty('--hx',v))}
   D.querySelectorAll('.hero p,.hero .cta,.hero .soc').forEach(e=>{const y=e.getBoundingClientRect().top+(e._hy||0)*18,v=clamp((140-y)/85,0,1);if(v===e._hy)return;e._hy=v;e.style.setProperty('--hy',v.toFixed(3));e.style.setProperty('--hf',v?`opacity(${(1-v).toFixed(3)})`:'none')});
 }
 /* images in view: light parallax and zoom tied to their place on screen */
@@ -74,7 +77,7 @@ function decorate(){
     if(s.id!=='top'&&!s.querySelector(':scope>.kc-cut')){const c=D.createElement('i');c.className='kc-cut';c.setAttribute('aria-hidden','true');s.prepend(c)}
     if(KJ[s.id]&&!s.querySelector(':scope>.kc-kj')){const k=D.createElement('span');k.className='kc-kj';k.lang='ja';k.setAttribute('aria-hidden','true');k.textContent=KJ[s.id];s.prepend(k)}
   });
-  if(io)D.querySelectorAll('#site .card,#site .tile,#site .seal').forEach(c=>{if(!c._kc){c._kc=1;io.observe(c)}});
+  if(io)D.querySelectorAll('#site .tile,#site .seal').forEach(c=>{if(!c._kc){c._kc=1;io.observe(c)}});
   dirty=true;kick();
 }
 // the site redraws its content when data or language change: decorate again right after each redraw

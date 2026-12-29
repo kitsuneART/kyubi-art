@@ -8,8 +8,11 @@ const x=k=>X[typeof lang!=='undefined'&&lang==='en'?'en':'ar'][k],still=()=>R.cl
 const thumbs=()=>[...D.querySelectorAll('#prod .th [data-s]')],at=()=>Math.max(0,thumbs().findIndex(b=>b.classList.contains('on')));
 
 // the proportions of a photo: it is shown whole with round corners (css/shape.css, css/cards.css)
-const ar=i=>{if(!i.naturalWidth)return;const v=(i.naturalWidth/i.naturalHeight).toFixed(4);i.style.setProperty('--ar',v);if(i.parentNode&&i.parentNode.classList.contains('ph'))i.parentNode.style.setProperty('--ar',v)};
+const ar=i=>{if(!i.naturalWidth)return;const v=(i.naturalWidth/i.naturalHeight).toFixed(4);i.style.setProperty('--ar',v);if(i.parentNode&&i.parentNode.classList.contains('ph')&&!i.matches('.alt,.gst'))i.parentNode.style.setProperty('--ar',v)};
 D.addEventListener('load',e=>{const i=e.target;if(i.matches&&i.matches('.big>img,.zxs img,.card .ph img'))ar(i)},true);D.querySelectorAll('.card .ph img').forEach(ar);
+
+/* a card with more photos shows its second one while a mouse rests on it; it is fetched only then */
+D.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!e.target.closest)return;const c=e.target.closest('.card[data-h]');if(!c||c._h)return;c._h=1;const i=new Image(),b=c.querySelector('.ph');i.className='alt';i.alt='';i.src=c.dataset.h;i.decode().then(()=>{if(b){ar(i);b.append(i);b.offsetWidth;c.classList.add('two2')}}).catch(()=>{})});
 
 /* ---------- photo change ---------- */
 function sharpen(m){const f=m.dataset.f;if(!f||m.getAttribute('src')===f)return;const i=new Image();i.src=f;i.decode().then(()=>{if(m.dataset.f===f)m.src=f}).catch(()=>{})} // small copy first, then the large photo

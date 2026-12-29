@@ -14,7 +14,7 @@
 
 /* time left */
 .oft{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:var(--t-s);line-height:1.5;color:var(--gold2)}.oft svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.oft b{white-space:nowrap;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-.spot .oft{margin:-12px 0 24px;font-size:var(--t-m)}.pgi>.oft{margin:-14px 0 26px;font-size:var(--t-m)}.pgi>.oft svg,.spot .oft svg{width:18px;height:18px}
+.spot .oft{font-size:var(--t-m)}.pgi>.oft{margin:0 0 8px;font-size:var(--t-m)}.pgi>.oft svg,.spot .oft svg{width:18px;height:18px}
 
 /* home: the offers section */
 #offers{position:relative;background:radial-gradient(60% 40% at 50% 0,rgba(193,18,31,.16),transparent 76%)}

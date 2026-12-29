@@ -28,7 +28,7 @@ input[type=color]::-webkit-color-swatch{border-radius:var(--r-mark);border:0}inp
 
 /* products (the card itself: css/cards.css) */
 .card .ph,.spot .ph,.big,.mbox .ph,#csx img{border-radius:var(--r-photo)}.card,.tile{border-radius:var(--r-card)}.card .ph img,.card .ph:after,.tile>img,.tile:after{border-radius:inherit}
-.tag,.sk,.fxi b,.row img,.sr img,.pth img{border-radius:var(--r-mark)}.th img,.th button[data-s],.fxi{border-radius:var(--r-field)}.th button[data-s] img{border-radius:inherit}
+.tag,.fxi b,.row img,.sr img,.pth img{border-radius:var(--r-mark)}.th img,.th button[data-s],.fxi{border-radius:var(--r-field)}.th button[data-s] img{border-radius:inherit}
 .card .ph,.tile{isolation:isolate}/* Safari: a photo that grows stays inside its round frame */
 html.kc .card.rv .ph{clip-path:inset(16% 12% 16% 12% round var(--r-photo))}html.kc .card.rv.in .ph{clip-path:inset(-40% -40% -40% -40% round var(--r-photo))}html.rm .card.rv .ph{clip-path:none}
 @media(prefers-reduced-motion:reduce){html.kc .card.rv .ph{clip-path:none}}

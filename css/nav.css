@@ -1,0 +1,55 @@
+/* KYUBI ART: finding the way: header, menu, search, the bar of the gallery, back to top, messages, waiting.
+   Behaviour: js/kyubi-nav.js, search and messages in js/app.js. Loaded before motion.css. */
+
+/* header: denser, not clearer, while the page moves under it, so the name and icons stay readable over photos */
+header,header.sc{background:linear-gradient(180deg,rgba(6,4,5,.8),rgba(6,4,5,.62))}
+header.sc{background:linear-gradient(180deg,rgba(8,5,6,.94),rgba(8,5,6,.88))}
+@media(min-width:1001px){:root{--ring:38px}.nav nav{gap:clamp(8px,1.4vw,22px)}.nav nav a{padding:8px 4px;color:#d3cac1}.nav nav a:after{bottom:4px}}
+.nav nav a.cur{color:#fff;font-weight:600}.nav nav a.cur:after{transform:scaleX(1);height:2px}
+#pb[aria-current]:before{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2)}
+@media(max-width:1000px){
+ .nav nav{max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px));gap:0;background:linear-gradient(180deg,rgb(9,7,8),rgb(8,6,7))}
+ .nav nav a{display:flex;align-items:center;min-height:50px;padding:10px 14px}.nav nav a:after{content:none}
+ .nav nav a.cur{color:#fff;box-shadow:inset 3px 0 0 var(--red);background:linear-gradient(270deg,color-mix(in srgb,var(--red) 20%,transparent),transparent 70%)}
+ html[dir=rtl] .nav nav a.cur{box-shadow:inset -3px 0 0 var(--red)}html[dir=ltr] .nav nav a.cur{background:linear-gradient(90deg,color-mix(in srgb,var(--red) 20%,transparent),transparent 70%)}
+}
+
+/* search */
+#sov{padding:0 16px 32px;overscroll-behavior:contain;background:rgba(5,3,4,.97)}.sbox{min-height:calc(100% + 1px)}/* a hair taller than the screen, so a swipe moves the search and never the page under it */
+.sbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:16px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 12px;background:linear-gradient(180deg,rgb(5,3,4) 80%,transparent)}
+.sf{position:relative;flex:1;margin:0}.sf svg{position:absolute;inset-inline-start:15px;top:50%;translate:0 -50%;width:20px;height:20px;fill:none;stroke:var(--gold2);stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+.sf #sq{width:100%;height:52px;margin:0;padding-block:0;padding-inline:46px 14px;font-size:var(--t-l)}.sf #sq::-webkit-search-cancel-button{display:none}.sbar .x{flex:none;margin:0;font-size:24px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:20px 0 10px;font:600 var(--t-s)/1.6 'Cairo',sans-serif;color:var(--soft)}.sh b{color:var(--gold2)}
+.scs{display:flex;flex-wrap:wrap;gap:10px}.scs .btn{min-height:44px;padding:6px 16px;font-size:var(--t-s);border-radius:var(--r-field)}.scs .btn b{color:var(--gold2);font-weight:600;font-size:var(--t-xs)}
+.sr{gap:14px;padding:10px 12px;background:rgba(20,13,14,.7)}.sr img,.sr .noi{flex:none;width:60px;height:60px;border-radius:var(--r-mark);background:#120c0d}.sr .noi{display:grid;place-items:center;font:600 var(--t-xs) 'Cinzel',serif;color:#8b817a}
+.sr div{min-width:0;flex:1}.sr div>b{display:block;line-height:1.5;overflow-wrap:anywhere}.sr small{display:block;font-size:var(--t-s);color:var(--soft)}.sr .go{flex:none;color:var(--gold);font-size:18px}
+.sr mark{background:none;color:var(--gold2)}.sr:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-color:transparent}
+.sall{display:flex;margin-top:16px}
+.nof{text-align:center;padding:36px 16px 26px}.nof svg{width:46px;height:46px;fill:none;stroke:var(--gold);stroke-width:1.2;stroke-linecap:round;opacity:.85}.nof h3{margin:10px 0 4px;font-size:var(--t-l);overflow-wrap:anywhere}.nof p{margin:0 auto;max-width:420px;font-size:var(--t-s);color:var(--soft)}
+.nof .nob{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.empty .nof{padding:0}.empty .nob .btn{margin:0}
+
+/* the bar of the gallery: search and order above, categories below. Only the categories stay in view while scrolling (the first row
+   slides under the header), on phones too */
+.gbar{position:sticky;top:-2px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:10px 0 0;background:rgba(9,6,7,.98);box-shadow:0 0 0 100vmax rgba(9,6,7,.98)}
+.gto{order:-1;align-items:center}.gto select{padding-block:0}.gto #gq{flex:1;width:auto;max-width:340px;min-width:0}
+#gn{margin-inline-start:auto;font-size:var(--t-s);color:var(--soft)}@media(max-width:760px){#gn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gto #gq{max-width:none}}
+.gts{--a:0px;--b:0px;scroll-snap-type:none}.gts.m0{--a:26px}.gts.m1{--b:26px}
+.gts:is(.m0,.m1){-webkit-mask-image:linear-gradient(to left,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask-image:linear-gradient(to left,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}
+html[dir=ltr] .gts:is(.m0,.m1){-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}
+.gt{display:inline-flex;align-items:center;min-height:46px;padding:6px 13px}.gt.nil:not(.on){color:#8b817a}.gt.nil:not(.on) b{color:#8b817a}
+@media(max-height:480px){.gbar{position:static}}
+
+/* back to top */
+#btt{display:grid;place-items:center;width:48px;height:48px;padding:0}#btt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* messages: done, or not done and why */
+#toast{display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,460px);bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:12px 18px;background:rgba(12,8,9,.97);border-color:rgba(224,194,122,.5);text-align:start;font-size:var(--t-s);line-height:1.6;box-shadow:0 18px 44px -14px #000}
+#toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(62,207,110,.16);color:#5fe08c;font:700 14px/1 'Cairo',sans-serif}
+#toast.bad{border-color:var(--redg)}#toast.bad i{background:rgba(255,43,58,.18);color:#ff8a8a}
+
+/* waiting: the button that was pressed says so, and the gallery shows empty frames until the works arrive */
+[aria-busy=true]:is(button){cursor:progress;opacity:.8}[aria-busy=true]:is(button):after{content:"";position:static;flex:none;display:inline-block;width:14px;height:14px;margin-inline-start:8px;vertical-align:-2px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:navs .8s linear infinite}
+@keyframes navs{to{rotate:1turn}}
+.skl{aspect-ratio:3/4.4;border-radius:var(--r-card);border:1px solid var(--hair);background:linear-gradient(100deg,rgba(255,255,255,.03) 30%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.03) 70%) 0 0/300% 100%;animation:navk 1.5s linear infinite}
+@keyframes navk{from{background-position:120% 0}to{background-position:-30% 0}}
+.wt{margin:0 0 16px;font-size:var(--t-s);color:var(--soft)}

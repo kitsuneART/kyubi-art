@@ -37,7 +37,7 @@ html.kc .card.rv .ph{clip-path:inset(16% 12% 16% 12% round var(--r-photo))}html.
 .big>img[style*="--ar"],.zxs img[style*="--ar"]{position:absolute;inset:0;margin:auto;width:min(100cqw,100cqh*var(--ar));height:min(100cqh,100cqw/var(--ar))}
 
 /* boxes, lists, windows */
-form,.panel,.step,.empty,.pn{border-radius:var(--r-card)}form,.step{border-color:var(--hair)}.fx,.fxv,#setp,.abox,.mbox{border-radius:var(--r-pop)}.row,.sr,.m,.tx,.fxd,#toast{border-radius:var(--r-field)}
+form,.panel,.empty,.pn{border-radius:var(--r-card)}form{border-color:var(--hair)}.fx,.fxv,#setp,.abox,.mbox{border-radius:var(--r-pop)}.row,.sr,.m,.tx,.fxd,#toast{border-radius:var(--r-field)}
 #pvbar{border-radius:var(--r-pop) var(--r-pop) 0 0}@media(max-width:1000px){.nav nav{border-radius:0 0 var(--r-pop) var(--r-pop)}}
 
 /* dropdown lists in the site's own look where the browser can draw them (computers); phones keep their own picker */
@@ -54,9 +54,9 @@ form,.panel,.step,.empty,.pn{border-radius:var(--r-card)}form,.step{border-color
 .hlang{height:var(--ring);line-height:calc(var(--ring) - 2px);border-radius:calc(var(--ring)/2);margin-inline:calc(var(--ring-gap)/2)}
 
 /* a light touch on hover: a small lift, the red and gold light that is already there */
-.tile{transition:border-color .35s,box-shadow .4s,translate .6s var(--ease)}.step,.row,.sr{transition:border-color .4s}
+.tile{transition:border-color .35s,box-shadow .4s,translate .6s var(--ease)}.row,.sr{transition:border-color .4s}
 @media(hover:hover){
  .btn:not(.sm):hover,.gbtn:hover,.v3b:hover{translate:0 -2px}
- .tile:hover{border-color:rgba(224,194,122,.5);box-shadow:0 26px 54px -26px rgba(193,18,31,.7)}.tile:hover>img{transform:scale(1.035)}.hbtn:hover{color:var(--gold2)}.x:hover{color:#fff;background:rgba(224,194,122,.1)}.step:hover,.row:hover{border-color:rgba(184,149,74,.4)}
+ .tile:hover{border-color:rgba(224,194,122,.5);box-shadow:0 26px 54px -26px rgba(193,18,31,.7)}.tile:hover>img{transform:scale(1.035)}.hbtn:hover{color:var(--gold2)}.x:hover{color:#fff;background:rgba(224,194,122,.1)}.row:hover{border-color:rgba(184,149,74,.4)}
 }
 html.rm :is(.btn,.gbtn,.v3b){translate:none}@media(prefers-reduced-motion:reduce){.btn,.gbtn,.v3b{translate:none!important}}

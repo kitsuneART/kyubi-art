@@ -31,9 +31,8 @@
 .tile .cb{position:relative;z-index:1;width:100%;padding:22px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .tile h3{margin:0}.tile small{color:var(--gold2);font-size:var(--t-s);white-space:nowrap;flex:none}
 
-/* home: contact. On a computer the ways to write and the form stand side by side */
-#contact p{margin:16px 0 0}#contact .lead{margin:0 0 var(--s-gap)}#mf{margin-top:26px;max-width:560px}
-@media(min-width:900px){#contact>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-rows:auto auto auto 1fr;column-gap:clamp(32px,6vw,90px)}#contact>.wrap>*{grid-column:1}#contact #mf{grid-column:2;grid-row:1/5;margin:0}}
+/* home: contact */
+#contact p{margin:16px 0 0}#contact .lead{margin:0 0 var(--s-gap)}
 
 /* gallery page */
 .gw{padding-top:clamp(30px,5vw,64px);padding-bottom:var(--s-sec)}.gh h2{margin-top:0}.gk{margin:0 0 6px;color:var(--gold);letter-spacing:.34em;font-size:var(--t-xs);direction:ltr;text-align:start}html[dir=rtl] .gk{text-align:right}
@@ -58,7 +57,7 @@
 .pgi h2{font-size:var(--t-n1);line-height:1.35}.pgi>.price{font-size:26px;line-height:1.4;margin:12px 0 8px}.pgi>.price.ask{font-size:20px;font-weight:600;color:var(--soft)}.rvbox h3{font-size:20px}.pgi h4{margin:0 0 6px;color:var(--gold);font-size:var(--t-s);font-weight:600}.pds{white-space:pre-line;font-weight:400;font-size:var(--t-l);color:#ddd5cd;margin:0 0 24px;overflow-wrap:anywhere}
 .pgi .mt br{display:none}.pgi .mt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 0}.pgi .mt:not(:has(.sk,.rt)):has(#fav[style*=none]){display:none}.pgi .mt .sk{font-size:var(--t-m)}.pgi .mt #fav{margin:0!important}#galGrid{animation:gin .45s var(--ease)}@keyframes gin{from{opacity:0;transform:translateY(10px)}}.pgi .note{color:var(--soft);font-size:var(--t-s)}.brand i{flex:none}
 .pdl{margin:0 0 18px;border-top:1px solid var(--hair)}.pdl div{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid var(--hair)}.pdl dt{color:var(--soft)}.pdl dd{margin:0;font-weight:600}
-.pct{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 34px}.pct .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;flex:1 1 0}.pct .btn.r{flex:1 0 100%}.lnk{color:var(--soft);font-size:var(--t-s);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:5px}.lnk:hover{color:#fff}
+.pct{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 34px}.pct .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 16px;flex:1 1 0}.pct .btn.r{flex:1 0 100%}
 .rel{padding-top:20px}.rel .gg{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
 
 /* settings panel (the motion switch lives here now) */

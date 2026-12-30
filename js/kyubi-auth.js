@@ -116,6 +116,9 @@ const db={
       return watch(x=>x===p,async()=>snap(p,await getDoc(p)),v=>{got=true;clearTimeout(t);cb(v)},err);
     }
   }),
+  // functions of the database: reviews are checked and published there, never written directly (backend/moderation.sql)
+  async rpc(name,args){const sb=await client();const{data,error}=await sb.rpc(name,args||{});if(error)throw error;return data},
+  touch(p){watchers.forEach(w=>w(p))},
   collection:c=>({onSnapshot:(cb,err)=>watch(x=>inCol(c,x),()=>getCol(c),cb,err)})
 };
 

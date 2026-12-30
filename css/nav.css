@@ -47,6 +47,9 @@ html[dir=ltr] .gts:is(.m0,.m1){-webkit-mask-image:linear-gradient(to right,trans
 #toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(62,207,110,.16);color:#5fe08c;font:700 14px/1 'Cairo',sans-serif}
 #toast.bad{border-color:var(--redg)}#toast.bad i{background:rgba(255,43,58,.18);color:#ff8a8a}
 
+/* the answer to a review, beside its form */
+#rmsg:is(.rno,.rwt,.rok){margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-inline-start:3px solid #5fe08c;border-radius:var(--r-mark);color:#efe7df}#rmsg.rwt{border-inline-start-color:#ffb020}#rmsg.rno{border-inline-start-color:var(--redg)}
+
 /* waiting: the button that was pressed says so, and the gallery shows empty frames until the works arrive */
 [aria-busy=true]:is(button){cursor:progress;opacity:.8}[aria-busy=true]:is(button):after{content:"";position:static;flex:none;display:inline-block;width:14px;height:14px;margin-inline-start:8px;vertical-align:-2px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:navs .8s linear infinite}
 @keyframes navs{to{rotate:1turn}}

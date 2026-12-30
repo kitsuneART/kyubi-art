@@ -2,7 +2,7 @@
 -- Run the whole file once in Supabase → SQL Editor → New query → Run. It is safe to run again (idempotent).
 -- Security model (enforced by the database with Row Level Security, whatever the browser does):
 --   * anyone (even signed out) reads only: the published site (pub/*), the moderation list and product reviews
---   * a signed-in visitor reads and writes ONLY their own profile and their own reviews, never anyone else's
+--   * a signed-in visitor writes ONLY their own profile; their reviews go through the check in moderation.sql
 --   * only users listed in table `admins` (the owner) edit the site, see drafts/versions and manage reviews
 --   * visitors can never add themselves to `admins`: that table has no API access at all (SQL editor only)
 --   * what a visitor writes is checked by the database itself (shape, sizes, ratings 1–5), not only by the browser
@@ -77,14 +77,15 @@ create policy pub_read on public.docs for select
 -- the owner: everything
 create policy admin_all on public.docs for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
--- a visitor: only their own two documents (profile = nick, bio, favourites; reviews = their ratings), size-limited
+-- a visitor: reads their own two documents (profile = nick, bio, favourites; reviews = their ratings) and writes the profile, size-limited.
+-- Reviews are written only by submit_review(), which checks the text first: run moderation.sql after this file
 create policy own_read on public.docs for select to authenticated
   using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text));
 create policy own_insert on public.docs for insert to authenticated
-  with check (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text) and octet_length(data::text) < 60000);
+  with check (path = 'profiles/' || auth.uid()::text and octet_length(data::text) < 60000);
 create policy own_update on public.docs for update to authenticated
-  using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text))
-  with check (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text) and octet_length(data::text) < 60000);
+  using (path = 'profiles/' || auth.uid()::text)
+  with check (path = 'profiles/' || auth.uid()::text and octet_length(data::text) < 60000);
 create policy own_delete on public.docs for delete to authenticated
   using (path in ('profiles/' || auth.uid()::text, 'reviews/' || auth.uid()::text));
 

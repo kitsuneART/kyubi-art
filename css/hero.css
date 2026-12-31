@@ -1,0 +1,22 @@
+/* The official logo set into the background of the home page. From back to front:
+     .lg-b  light that passes around the outline of the logo      .lg-m  the logo itself (never changed), with .lg-l: its lit edge and shade
+     .lg-f  smoke in front of the lower clouds, kept away from the name
+   Pictures: tools/logo/make.py. Depth on scroll and pointer: logo() in js/kyubi-scene.js.
+   Another logo chosen in the admin panel gets a plain red glow, because the light is made for the outline of this one (.lit). */
+.lgs{margin:0;position:relative;width:fit-content;max-width:100%;margin-inline:auto}
+.lgs i{position:absolute;pointer-events:none;display:block}
+.lg-m{display:block;position:relative;transform-origin:50% 100%;animation:lgin 1.5s .1s cubic-bezier(.2,.7,.2,1) both}
+.lg-l{inset:0}.lit .lg-l{background:url(../img/logo-light.webp) 50%/100% 100% no-repeat}
+.lg-b{inset:-50%;background:radial-gradient(circle at 50% 46%,rgba(193,18,31,.3),transparent 50%);animation:fade 2.2s both}
+.lit .lg-b{background:url(../img/logo-back.webp) 50%/100% 100% no-repeat}
+/* smoke: open in the middle, where the name is */
+.lg-f{inset:58% -34% -4%;overflow:hidden;animation:fade 2.4s .5s both;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 82%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 82%,transparent)}
+.lg-f:before{content:"";position:absolute;inset:0 auto 0 0;height:100%;width:270%;background:url(../img/smoke.webp) 0 0/50% 100% repeat-x;animation:lgsm 90s linear infinite}
+.lg-f.n{inset:70% -34% -14%}.lg-f.n:before{background-position:37% 0;animation-duration:64s;animation-direction:reverse}
+@keyframes lgin{from{opacity:0;filter:brightness(.25)}to{opacity:1;filter:brightness(1)}}/* the light comes up on it */
+@keyframes lgsm{to{transform:translate3d(-50%,0,0)}}
+.hero:has(.lit) .kj{display:none}/* the two faint letters stood half hidden right under this logo */
+#petals.off~.wrap .lg-f:before{animation-play-state:paused}/* the hero is out of view (js/app.js) */
+@media(max-width:760px){.lg-f.n{display:none}}/* phones: one layer of smoke is enough */

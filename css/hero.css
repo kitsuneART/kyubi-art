@@ -11,12 +11,15 @@
 .lit .lg-b{background:url(../img/logo-back.webp) 50%/100% 100% no-repeat}
 /* smoke: open in the middle, where the name is */
 .lg-f{inset:58% -34% -4%;overflow:hidden;animation:fade 2.4s .5s both;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 82%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 82%,transparent)}
+  -webkit-mask-image:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.06) 5%,rgba(0,0,0,.3) 10%,rgba(0,0,0,.75) 16%,#000 21%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 79%,rgba(0,0,0,.75) 84%,rgba(0,0,0,.3) 90%,rgba(0,0,0,.06) 95%,transparent 99%);
+  mask-image:linear-gradient(90deg,transparent 1%,rgba(0,0,0,.06) 5%,rgba(0,0,0,.3) 10%,rgba(0,0,0,.75) 16%,#000 21%,#000 28%,transparent 36%,transparent 64%,#000 72%,#000 79%,rgba(0,0,0,.75) 84%,rgba(0,0,0,.3) 90%,rgba(0,0,0,.06) 95%,transparent 99%)}
 .lg-f:before{content:"";position:absolute;inset:0 auto 0 0;height:100%;width:270%;background:url(../img/smoke.webp) 0 0/50% 100% repeat-x;animation:lgsm 90s linear infinite}
 .lg-f.n{inset:70% -34% -14%}.lg-f.n:before{background-position:37% 0;animation-duration:64s;animation-direction:reverse}
 @keyframes lgin{from{opacity:0;filter:brightness(.25)}to{opacity:1;filter:brightness(1)}}/* the light comes up on it */
 @keyframes lgsm{to{transform:translate3d(-50%,0,0)}}
 .hero:has(.lit) .kj{display:none}/* the two faint letters stood half hidden right under this logo */
-#petals.off~.wrap .lg-f:before{animation-play-state:paused}/* the hero is out of view (js/app.js) */
+#petals.off~.wrap .lg-f:before{animation-play-state:paused}/* the hero is out of view (js/kyubi-petals.js) */
 @media(max-width:760px){.lg-f.n{display:none}}/* phones: one layer of smoke is enough */
+/* cherry petals (js/kyubi-petals.js): #petals behind the logo, #petalsf over the logo and under the texts and buttons that follow it */
+#petals canvas,#petalsf{position:absolute;top:0;display:block;opacity:0;transition:opacity 1.6s;pointer-events:none}#petals canvas.on,#petalsf.on{opacity:1}
+#petalsf{z-index:0}.hero .sub,.hero p,.hero .cta,.hero .soc{position:relative;z-index:1}

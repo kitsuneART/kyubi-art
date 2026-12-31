@@ -26,7 +26,7 @@ const px=pc.getContext('2d');
 let W=0,H=0,DPR=1,SDPR=1,SDPR0=1,sq=1,amb=false,mobile=false,portrait=false,q=1;
 let reduced=false,running=false,raf=0,t=0,last=0,frames=0;
 let fade=0,terrain=null,retired=false;
-const st={ls:1,lsSet:1,mx:0,my:0,ml:0,ts:0,dim:1,prog:0};
+const st={mx:0,my:0,ml:0,ts:0,dim:1,prog:0};
 const ptr={x:-1e4,y:-1e4,on:false,at:-1e9,touch:false};
 const live=()=>ptr.on&&performance.now()-ptr.at<(ptr.touch?2500:4000);
 let sy=scrollY,sv=0;
@@ -39,7 +39,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 RS;uniform float t;uniform vec2 M;uniform vec2 MS;uniform float ML;uniform float DIM;uniform float TS;
-uniform float FADE;uniform float PORT;uniform float DPR;uniform float SC;uniform vec3 RC;
+uniform float FADE;uniform float PORT;uniform float DPR;uniform float SC;uniform vec3 RC;uniform vec3 LG;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
@@ -58,12 +58,14 @@ void main(){
   c+=mix(RC,vec3(.9,.85,.86),.35)*.07*smoothstep(.55,.9,sm2)*rise;
   // breathing glow behind the hero
   vec2 g=q-vec2(0.,mix(-.07,-.08,PORT))-M*vec2(.02,.015);g.y+=SC*.25;
+  if(LG.z>0.)g=(p-LG.xy)/R.y; // the light stands behind the logo
   float gl=exp(-dot(g,g)*mix(4.,3.,PORT))*(.85+.15*sin(t*.6));
-  c+=RC*.24*gl;
+  c+=RC*(LG.z>0.?.15:.24)*gl;
   // ensō: a thin ring of light that turns slowly, brighter on one side like a brush stroke
-  float rr=mix(.32,min(.32,.56*ar),PORT),d=length(g),an=atan(g.y,g.x);
+  float rr=LG.z>0.?LG.z/R.y:mix(.32,min(.32,.56*ar),PORT),d=length(g),an=atan(g.y,g.x);
   float stroke=.55+.45*sin(an+t*.12)+.15*noise(vec2(an*3.,t*.2));
   float ring=exp(-pow((d-rr)/.0035,2.))*.55+exp(-pow((d-rr)/.03,2.))*.18;
+  if(LG.z>0.)ring*=.62*smoothstep(.62,-.35,g.y/rr); // around the logo it is lit from above and is lost in the smoke below
   c+=mix(RC,vec3(1.,.8,.8),.25)*ring*stroke*(1.-.6*clamp(SC,0.,1.));
   // faint seigaiha waves near the bottom
   vec2 wv=vec2(q.x*9.,su.y*9.+SC*2.);vec2 cell=floor(wv);vec2 f=fract(wv)-vec2(.5,0.);f.x+=mod(cell.y,2.)*.5-.25*mod(cell.y,2.);
@@ -91,7 +93,7 @@ function initGL(){
   gl.useProgram(prog);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const al=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
-  ['RS','t','M','MS','ML','DIM','TS','FADE','PORT','DPR','SC','RC'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  ['RS','t','M','MS','ML','DIM','TS','FADE','PORT','DPR','SC','RC','LG'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
   sc.addEventListener('webglcontextlost',e=>{e.preventDefault();if(retired)return;gl=null;sx2=null;R.classList.remove('ks-gl');const n=sc.cloneNode();sc.replaceWith(n);sc=n;sizeScene(true)},false);
   R.classList.add('ks-gl');return true;
 }
@@ -100,7 +102,7 @@ function renderGL(){
   gl.uniform2f(U.RS,sc.width,sc.height);gl.uniform1f(U.DPR,SDPR);gl.uniform1f(U.t,t);
   gl.uniform2f(U.M,st.mx,st.my);gl.uniform2f(U.MS,ptr.x/W,ptr.y/H);gl.uniform1f(U.ML,st.ml);
   gl.uniform1f(U.DIM,st.dim);gl.uniform1f(U.TS,st.ts);gl.uniform1f(U.FADE,fade);gl.uniform1f(U.PORT,portrait?1:0);
-  gl.uniform1f(U.SC,st.prog);gl.uniform3f(U.RC,RED[0]/255,RED[1]/255,RED[2]/255);
+  gl.uniform1f(U.SC,st.prog);gl.uniform3f(U.LG,ring.x,ring.y,ring.r);gl.uniform3f(U.RC,RED[0]/255,RED[1]/255,RED[2]/255);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 /* no WebGL: the same mood with soft gradients on a 2D canvas */
@@ -108,10 +110,10 @@ let sx2=null;
 function render2D(){
   if(!sx2)sx2=sc.getContext('2d');if(!sx2)return;
   sx2.setTransform(SDPR,0,0,SDPR,0,0);sx2.fillStyle='#060405';sx2.fillRect(0,0,W,H);
-  const k=mix2(.55,1,st.dim)*fade,cx=W/2+st.mx*12,cy=H*(portrait?.42:.43)-st.prog*H*.25+st.my*8,r=Math.max(W,H)*.45*(1+.03*Math.sin(t*.6));
+  const k=mix2(.55,1,st.dim)*fade,cx=ring.r?ring.x:W/2+st.mx*12,cy=ring.r?ring.y:H*(portrait?.42:.43)-st.prog*H*.25+st.my*8,r=Math.max(W,H)*.45*(1+.03*Math.sin(t*.6));
   let g=sx2.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,red(.32*k));g.addColorStop(1,red(0));sx2.fillStyle=g;sx2.fillRect(0,0,W,H);
   g=sx2.createLinearGradient(0,H,0,H*.35);g.addColorStop(0,red(.22*k));g.addColorStop(1,red(0));sx2.fillStyle=g;sx2.fillRect(0,0,W,H);
-  sx2.strokeStyle=red(.35*k);sx2.lineWidth=1;sx2.beginPath();sx2.arc(cx,cy,(portrait?Math.min(W*.56,H*.32):H*.32),t*.12,t*.12+TAU*.92);sx2.stroke();
+  sx2.strokeStyle=red(.35*k);sx2.lineWidth=1;sx2.beginPath();sx2.arc(cx,cy,ring.r||(portrait?Math.min(W*.56,H*.32):H*.32),t*.12,t*.12+TAU*.92);sx2.stroke();
 }
 const mix2=(a,b,k)=>a+(b-a)*k;
 const renderScene=()=>gl?renderGL():render2D();
@@ -158,12 +160,25 @@ function update(dt){
   particles(dt,dy);
 }
 
-/* ---------- hero logo grows smoothly with the scroll (uniform scale: proportions never change) ---------- */
+/* ---------- hero logo: part of the backdrop (css/hero.css, layers from tools/logo/make.py) ----------
+   The light behind it moves least, the logo a little more, the smoke in front the most: that is what gives depth.
+   Uniform scale only: its proportions never change. The ring of the shader follows the logo and stands around its golden circle */
+let lay=null;const ring={x:0,y:0,r:0};
+function measure(){const h=D.querySelector('#herologo .lgs'),i=h&&h.querySelector('.logoimg');lay=null;if(!h||!h.offsetWidth)return;
+  let x=0,y=0;for(let e=i;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
+  lay={h,x,y,w:i.offsetWidth,k:i.offsetHeight,b:h.querySelector('.lg-b'),m:h.querySelector('.lg-m'),f:h.querySelectorAll('.lg-f'),set:''}}
+// the logo arrives after the background (and changes size with the window): look again, also when nothing moves
+if('ResizeObserver'in window&&D.getElementById('herologo'))new ResizeObserver(()=>{lay=null;if(reduced)stillSoon()}).observe(D.getElementById('herologo'));
 function logo(dt,onPage){
-  const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(!el)return;
-  const p=onPage?0:clamp(scrollY/(heroH()*(portrait?.5:.6)),0,1),e=p*p*(3-2*p);
-  st.ls=lerp(st.ls,1+(portrait?.28:.32)*e,ease(dt,6));
-  if(Math.abs(st.ls-st.lsSet)>.0008){st.lsSet=st.ls;el.style.transformOrigin='50% 100%';el.style.scale=st.ls.toFixed(4)}
+  if(!lay||!lay.h.isConnected||frames%45===0)measure();
+  if(!lay||!lay.k){ring.r=0;return}
+  const p=clamp(st.prog,0,1),e=onPage?0:p*p*(3-2*p),mx=mobile?0:st.mx,my=mobile?0:st.my;
+  ring.x=lay.x+lay.w*.505-mx*4;ring.y=lay.y+lay.k*.47-scrollY*.82-my*3;ring.r=lay.w*.545;
+  if(p>=1)return;
+  const k=[e,mx,my].map(v=>v.toFixed(3)).join();if(k===lay.set)return;lay.set=k;
+  if(lay.b)lay.b.style.transform=`translate3d(${(-mx*7).toFixed(1)}px,${(e*46-my*5).toFixed(1)}px,0) scale(${(1+e*.1).toFixed(4)})`;
+  lay.m.style.transform=`translate3d(${(mx*3).toFixed(1)}px,${(my*2).toFixed(1)}px,0) scale(${(1+e*.05).toFixed(4)})`;
+  lay.f.forEach((f,i)=>{f.style.transform=`translate3d(${(mx*(9+i*7)).toFixed(1)}px,${(-e*(50+i*50)).toFixed(1)}px,0)`;f.style.opacity=(1-e*.4).toFixed(3)});
 }
 
 /* ---------- loop ---------- */
@@ -192,7 +207,7 @@ function stop(){running=false;cancelAnimationFrame(raf)}
 function still(){ // reduced motion: the background, calm and still
   const y=scrollY,onPage=D.body.classList.contains('pp'),pr=onPage?1:clamp(y/heroH(),0,1);
   Object.assign(st,{prog:pr,dim:lerp(1,mobile?.16:.24,clamp((pr-.15)/.7,0,1)),mx:0,my:0,ml:0,ts:0});
-  {const el=D.querySelector('#herologo .logoimg,#herologo .logo');if(el)el.style.scale='';st.ls=st.lsSet=1}
+  D.querySelectorAll('#herologo .lgs>*').forEach(e=>{e.style.transform=e.style.opacity=''});measure();if(lay){lay.set='';ring.x=lay.x+lay.w*.505;ring.y=lay.y+lay.k*.47-y*.95;ring.r=lay.w*.545}else ring.r=0;
   t=0;fade=1;if(terrain)terrain.render(0,tstate());if(!retired)renderScene();px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height)}
 let stillQ=false;const stillSoon=()=>{if(stillQ)return;stillQ=true;requestAnimationFrame(()=>{stillQ=false;if(reduced)still()})};
 
@@ -204,7 +219,7 @@ function resize(e){
   DPR=Math.min(devicePixelRatio||1,mobile?1:1.5)*(q<.8?.75:1);
   SDPR0=Math.min(devicePixelRatio||1,mobile?1.5:1.25);SDPR=0;
   pc.width=Math.round(W*DPR);pc.height=Math.round(H*DPR);sizeScene();
-  portrait=W/H<1.05||W<761;syncP();if(terrain)terrain.resize(W,H,portrait);if(reduced)still();
+  portrait=W/H<1.05||W<761;lay=null;syncP();if(terrain)terrain.resize(W,H,portrait);if(reduced)still();
 }
 
 /* ---------- 3D wireframe terrain: loaded after the page, replaces this shader when it runs ---------- */

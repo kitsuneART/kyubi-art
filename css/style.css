@@ -97,7 +97,7 @@ header{transition:background .4s,box-shadow .4s}header.sc{background:rgba(8,8,8,
 #petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}#petals.off .pt{animation-play-state:paused}
 .pt{position:absolute;top:-5vh;width:var(--s);height:var(--s);background:rgba(255,130,150,.55);border-radius:100% 0 100% 0;animation:fall var(--d) var(--w) linear infinite;will-change:transform}
 .kj{position:absolute;inset-inline-start:4vw;top:18vh;writing-mode:vertical-rl;font:600 clamp(40px,8vw,96px) 'Noto Serif JP',serif;color:var(--red);opacity:.18;pointer-events:none}
-#herologo{will-change:transform}.hero .logoimg,.hero .logo{animation:cine 1.9s cubic-bezier(.2,.7,.2,1) both;filter:drop-shadow(0 24px 60px rgba(193,18,31,.4))}
+#herologo{will-change:transform}.hero .logo{animation:cine 1.9s cubic-bezier(.2,.7,.2,1) both;filter:drop-shadow(0 24px 60px rgba(193,18,31,.4))}
 .hero .sub{animation:fade .9s .2s both}.hero p{animation:fade .9s .3s both}.hero .cta{animation:fade .7s .3s both}
 section{border-top:0;padding:var(--s-sec) 0}section:before{content:"";position:absolute;top:0;inset-inline:0;height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:.35}
 #about{overflow:hidden}#about:after{content:"九尾";position:absolute;inset-inline-end:2vw;bottom:-6vw;font:600 30vw/1 'Noto Serif JP',serif;opacity:.035;pointer-events:none}
@@ -144,7 +144,7 @@ html.ks .hero>.wrap{position:relative;z-index:1}
 html.rm *,html.rm *:before,html.rm *:after{animation:none!important;transition:none!important}html.rm .rv{opacity:1!important;transform:none!important;filter:none!important}html.rm #petals{display:none}html.rm{scroll-behavior:auto}
 /* Loading screen (index.html #kl): a free-standing 3D Kyubi coin, shown until the main content is ready */
 html.ld,html.ld body{overflow:hidden}
-html.ld .hero .logoimg,html.ld .hero .logo,html.ld .hero .sub,html.ld .hero p,html.ld .hero .cta{animation-play-state:paused}
+html.ld .hero .lg-m,html.ld .hero .lg-b,html.ld .hero .lg-f,html.ld .hero .logo,html.ld .hero .sub,html.ld .hero p,html.ld .hero .cta{animation-play-state:paused}
 #kl{--c:min(46vmin,240px);--v:0;position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;gap:calc(var(--c)*.2);background:radial-gradient(60% 50% at 50% 46%,#140608 0%,#060304 55%,#020101 100%);overflow:hidden;transition:opacity .9s cubic-bezier(.6,0,.2,1),visibility 0s .9s}
 #kl.out{opacity:0;visibility:hidden;pointer-events:none}
 #kl .kl-st{position:relative;width:var(--c);height:var(--c);perspective:calc(var(--c)*4);transition:transform .9s cubic-bezier(.5,0,.2,1),filter .9s}

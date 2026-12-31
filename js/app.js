@@ -149,8 +149,6 @@ const hero=$('top'),lg=$('herologo'),p1=$('p1'),p2=$('p2'),hd=document.querySele
 const frame=()=>{tk=false;const y=scrollY;hd.classList.toggle('sc',y>20);if(rm||y>innerHeight*1.3)return;lg.style.transform=`translate3d(0,${y*.05}px,0)`;p1.style.transform=`translate3d(${mx*28}px,${y*.3+my*22}px,0)`;p2.style.transform=`translate3d(-50%,calc(-50% + ${y*.2}px),0)`};
 const req=()=>{if(!tk){tk=true;requestAnimationFrame(frame)}};addEventListener('scroll',req,{passive:true});frame();
 if(fine&&!rm){hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;req()});}
-const pe=$('petals');if(!rm){for(let i=0;i<9;i++){const s=document.createElement('i');s.className='pt';s.style.cssText=`left:${Math.random()*100}%;--d:${13+Math.random()*10}s;--w:${-Math.random()*22}s;--s:${8+Math.random()*10}px;--x:${(Math.random()-.5)*180}px`;pe.append(s)}
-if('IntersectionObserver'in window)new IntersectionObserver(a=>pe.classList.toggle('off',!a[0].isIntersecting)).observe(hero)}
 /* things appear as they come into view, one after another within a row (looks: .rv in css/style.css, words and photos: js/kyubi-cinema.js).
    Two watchers, so a small scroll at the edge never repeats a movement: one shows, the other resets only what is more than half a screen away */
 let io=null,far=null;if(!rm&&'IntersectionObserver'in window){io=new IntersectionObserver(es=>{const n=new Map();es.forEach(en=>{const t=en.target;if(!en.isIntersecting||t.classList.contains('in'))return;const k=n.get(t.parentNode)||0;n.set(t.parentNode,k+1);t.style.transitionDelay=Math.min(k,4)*60+'ms';t.classList.add('in');setTimeout(()=>{t.style.transitionDelay=''},300)})},{threshold:.1,rootMargin:'0px 0px -4% 0px'});

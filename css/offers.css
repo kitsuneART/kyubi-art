@@ -1,16 +1,22 @@
 /* KYUBI ART: discounts and temporary offers (js/kyubi-offers.js). Corners: css/shape.css. */
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* the mark on the photo itself (--ar: the photo's proportions, js/kyubi-stage.js): dark red enamel with a thin gold edge, in the lower corner (NEW and share are in the upper ones) */
-.ofb{--in:10px;--w:min(100cqw,100cqh*var(--ar,.8));--h:min(100cqh,100cqw/var(--ar,.8));position:absolute;z-index:2;bottom:calc((100cqh - var(--h))/2 + var(--in));inset-inline-start:calc((100cqw - var(--w))/2 + var(--in));padding:4px 11px;border-radius:var(--r-mark);border:1px solid rgba(224,194,122,.62);color:#fff3dc;font:700 var(--t-s)/1.5 'Cairo',sans-serif;white-space:nowrap;pointer-events:none;
- background:linear-gradient(160deg,color-mix(in srgb,var(--red) 88%,#000),color-mix(in srgb,var(--red) 48%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 20px -8px #000}
-.big>.ofb{--in:14px;bottom:auto;top:calc((100cqh - var(--h))/2 + var(--in));font-size:var(--t-m);padding:5px 14px}.is3>.ofb{visibility:hidden}
+/* the mark on the photo itself (--ar: the photo's proportions, js/kyubi-stage.js): a round seal of dark red enamel in a gold ring, in the lower corner (NEW and share are in the upper ones) */
+.ofb{--in:10px;--z:60px;--w:min(100cqw,100cqh*var(--ar,.8));--h:min(100cqh,100cqw/var(--ar,.8));position:absolute;z-index:2;bottom:calc((100cqh - var(--h))/2 + var(--in));inset-inline-start:calc((100cqw - var(--w))/2 + var(--in));box-sizing:border-box;width:var(--z);height:var(--z);display:grid;place-content:center;justify-items:center;border:1.5px solid transparent;border-radius:50%;color:#f6e3b4;white-space:nowrap;pointer-events:none;
+ background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--red) 74%,#000),color-mix(in srgb,var(--red) 26%,#000) 78%) padding-box,conic-gradient(from 210deg,#8a6a2c,#fbeec6,#b8954a,#6f5220,#e0c27a,#fbeec6,#8a6a2c) border-box;box-shadow:0 10px 24px -8px #000,0 0 0 1px rgba(0,0,0,.35)}
+.ofb:before{content:"";position:absolute;inset:3px;border:1px solid rgba(224,194,122,.34);border-radius:50%}
+.ofb small{font:600 var(--t-xs)/1.25 'Cairo',sans-serif;color:#ecdcc0}.ofb bdi{font:600 calc(var(--z)*.34)/1 'Cormorant Garamond','Cairo',serif;font-variant-numeric:lining-nums}
+html[dir=ltr] .ofb small{order:1}.am i{font-style:normal}
+.big>.ofb{--in:14px;--z:74px;bottom:auto;top:calc((100cqh - var(--h))/2 + var(--in))}.spot .ofb{--z:72px}.is3>.ofb{visibility:hidden}
 
-/* the price: new one first, the original struck through beside it */
-.price ins,.sr ins{text-decoration:none}.price del,.sr del{color:#b5aca4;text-decoration:line-through;text-decoration-color:var(--redg);text-decoration-thickness:1.5px}
-.price.sale{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.price.sale ins,.price.sale del{white-space:nowrap}.price.sale del{font-size:.74em;font-weight:500}
-.ofp{font:700 .62em 'Cairo',sans-serif;color:var(--gold2)}.price .ofp{align-self:center;padding:2px 8px;border:1px solid rgba(224,194,122,.4);border-radius:var(--r-mark)}.sr .ofp{font-size:1em}
-.card:not(.spot) .ofp{display:none}
+/* the price: gold numerals, its currency small beside it; the original, quieter, struck through with a thin line */
+.price .am{white-space:nowrap;font-family:'Cormorant Garamond','Cairo',serif;font-weight:600;font-variant-numeric:lining-nums;word-spacing:-.1em;color:var(--gold2)}.price .am i{font:600 .58em 'Cairo',sans-serif;letter-spacing:0}
+@supports((-webkit-background-clip:text) or (background-clip:text)){.price .am{background:linear-gradient(180deg,#fdf3d3 12%,#e0c27a 58%,#b8954a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+.price ins,.sr ins{text-decoration:none}.price del,.sr del{color:#b5aca4;text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:1px}
+.price.sale{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.price.sale ins,.price.sale del{white-space:nowrap}.price.sale del{font:500 .72em 'Cairo',sans-serif}
+.price .ofp,.card:not(.spot) .ofs,.sr .ofs{display:none}.sr .ofp{font:700 1em 'Cairo',sans-serif;color:var(--gold2)}
+.cf .price .am{font-size:1.35em;line-height:1.15}.spot .cf .price.sale .am,.pgi>.price.sale .am{font-size:1.85em;line-height:1.1}.spot .cf .price.sale del,.pgi>.price.sale del{font-size:.76em}
+.ofs{flex:1 0 100%;display:flex;align-items:center;gap:6px;margin-top:2px;font:600 var(--t-m)/1.6 'Cairo',sans-serif;color:#e9dcc6}.ofs span{color:var(--gold2)}.ofs:before{content:"";flex:none;width:22px;height:1px;margin-inline-end:4px;background:linear-gradient(90deg,var(--gold2),rgba(224,194,122,.15))}html[dir=rtl] .ofs:before{transform:scaleX(-1)}
 
 /* time left */
 .oft{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:var(--t-s);line-height:1.5;color:var(--gold2)}.oft svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.oft b{white-space:nowrap;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
@@ -22,4 +28,4 @@
 
 /* admin */
 #ofBox{margin-top:10px}#ofBox .two{grid-template-columns:repeat(2,minmax(0,1fr))}#ofBox input{box-sizing:border-box;width:100%;min-width:0}#ofBox [aria-invalid]{border-color:#ff8a8a}#ofMsg{margin:10px 0 0}#ofMsg:empty{display:none}
-@media(max-width:760px){#ofBox .two{grid-template-columns:minmax(0,1fr)}#ofBox .two>div:empty{display:none}.row:has([data-on=ofx])>span{flex:1 0 calc(100% - 64px)}.ofb{--in:7px;font-size:var(--t-xs);padding:2px 9px}.big>.ofb{font-size:var(--t-s);padding:4px 12px}.card:not(.spot) .oft{font-size:var(--t-xs);align-items:flex-start}.card:not(.spot) .oft svg{margin-top:2px}#offGrid .spot{--pad:8px;gap:0;grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){#ofBox .two{grid-template-columns:minmax(0,1fr)}#ofBox .two>div:empty{display:none}.row:has([data-on=ofx])>span{flex:1 0 calc(100% - 64px)}.ofb{--in:7px;--z:50px}.big>.ofb,.spot .ofb{--in:10px;--z:64px}.card:not(.spot) .oft{font-size:var(--t-xs);align-items:flex-start}.card:not(.spot) .oft svg{margin-top:2px}#offGrid .spot{--pad:8px;gap:0;grid-template-columns:minmax(0,1fr)}}

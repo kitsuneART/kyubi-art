@@ -24,8 +24,10 @@ function left(ms){const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h
   return lang==='en'?`${d} day${d>1?'s':''}${h?` ${h} h`:''}`:AR(d,'يوم واحد','يومين','أيام','يوماً')+(h?' و'+AR(h,'ساعة','ساعتين','ساعات','ساعة'):'')}
 
 /* pieces of the page */
-const price=p=>{const o=on(p);return o?`<ins><span class="vh">${t('ofNow')} </span>${esc(money(o.n,p))}</ins> <del><span class="vh">${t('ofWas')} </span>${esc(p.price)} ${esc(S.cur)}</del> <b class="ofp" dir="ltr">-${o.pc}%</b>`:''};
-const badge=p=>{const o=on(p);return o?`<span class="ofb">${t('ofTag')} <bdi>${o.pc}%</bdi></span>`:''};
+// an amount: the number large, its currency small beside it. .ofs (money saved) shows on large cards and the product page, .ofp (percent) in search rows, where there is no seal
+const amt=s=>{const i=s.lastIndexOf(' ');return`<span class="am">${i>0?`${esc(s.slice(0,i))} <i>${esc(s.slice(i+1))}</i>`:esc(s)}</span>`};
+const price=p=>{const o=on(p);return o?`<ins><span class="vh">${t('ofNow')} </span>${amt(money(o.n,p))}</ins> <del><span class="vh">${t('ofWas')} </span>${esc(p.price)} ${esc(S.cur)}</del> <b class="ofs">${t('ofSave')} <span>${esc(money(r2(o.o-o.n),p))}</span></b><b class="ofp" dir="ltr">-${o.pc}%</b>`:''};
+const badge=p=>{const o=on(p);return o?`<span class="ofb"><small>${t('ofTag')}</small> <bdi>${o.pc}%</bdi></span>`:''};
 const ends=p=>{const o=on(p);return o&&o.to?`<div class="oft"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></svg><span>${t('ofEnds')} <b data-oft="${o.to}">${left(o.to-now())}</b></span></div>`:''};
 const list=()=>vis().filter(p=>p.show!==false&&on(p)).sort((a,b)=>(+a.sale.to||Infinity)-(+b.sale.to||Infinity)||0); // the offer that ends first comes first
 const worth=p=>{const o=on(p);return o?o.n:null}; // for sorting by price
@@ -75,4 +77,4 @@ const btn=p=>/on|soon|bad/.test(state(p))?`<button class="btn sm" data-on="ofx" 
 window.ofx=async(id,b)=>{if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='تأكيد الإلغاء؟';return}
   const p=DR.items.find(x=>x.id===id);if(!p)return;delete p.sale;if(E('pid').value===id){F.On.checked=false;had=null;show()}await saveDR('أُلغي التخفيض في المسودة. اضغط «Publish / نشر» ليتوقف عند الزوار.')};
 
-return{on,state,calc,num,price,badge,ends,list,worth,money,arm,row,btn,open,read,get keep(){return keep}}})();
+return{on,state,calc,num,price,amt,badge,ends,list,worth,money,arm,row,btn,open,read,get keep(){return keep}}})();

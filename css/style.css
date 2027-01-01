@@ -266,9 +266,9 @@ html.rm h2.kx .kw>span{transform:none}html.rm .card.rv .ph{clip-path:none}html.r
 @media (prefers-reduced-motion:reduce){.kc-cut{transform:none;opacity:.6}.kc-kj,.hero .kj,.card .ph img,.tile,.seal,html.kc .hero .sub,html.kc .hero p,html.kc .hero .cta,html.kc .hero .soc{translate:none!important;scale:none!important;filter:none!important}h2.kx .kw>span{transform:none}html.kc .card.rv .ph{clip-path:none}#kcine .kc-fog{animation:none}}
 /* touch screens: the area that reacts to a finger is about 44px high, the look stays the same */
 @media(pointer:coarse),(max-width:760px){
- .brand,.hlang,.crumb a,.gsh a,#fl a,#wanum,a.note{position:relative}
- .brand:after,.hbtn:after,.hlang:after,.crumb a:after,.gsh a:after,#fl a:after,#wanum:after,a.note:after{content:"";position:absolute;inset:-10px 0}
- .hbtn:after{inset:-4px 0}.hlang:after{inset:-7px 0}.brand:after{inset:-12px 0}#wanum:after{inset:-8px 0}
+ .brand,.hlang,.crumb a,.gsh a,#fl a,a.note{position:relative}
+ .brand:after,.hbtn:after,.hlang:after,.crumb a:after,.gsh a:after,#fl a:after,a.note:after{content:"";position:absolute;inset:-10px 0}
+ .hbtn:after{inset:-4px 0}.hlang:after{inset:-7px 0}.brand:after{inset:-12px 0}
 }
 /* computers with a short screen: the logo gives way so that the two buttons are on the first screen */
 @media(min-width:761px){.hero .logoimg{width:clamp(320px,calc(100vh - 330px),560px);width:clamp(320px,calc(100svh - 330px),560px)}}

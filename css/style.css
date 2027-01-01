@@ -218,8 +218,7 @@ header:has(nav.open) #mb .l1{transform:translateY(5px) rotate(45deg)}header:has(
 .gout{margin-top:8px;padding:5px 14px;border:1px solid rgba(184,149,74,.45);background:none;color:var(--gold2);font:600 var(--t-xs) 'Cairo',sans-serif;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s}
 .gout:focus-visible{border-color:var(--red);color:#fff;box-shadow:0 0 14px rgba(193,18,31,.45);outline:none}
 #pb.in{padding:0}#pb.in img,#pb.in b{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(184,149,74,.7),0 0 0 3px rgba(193,18,31,.18)}
-#pb.in b,.pav b{display:grid;place-items:center;background:linear-gradient(#3a1a1e,#1f1013);color:var(--gold2);font:700 15px/1 'Cinzel',serif}
-.pav{flex:none}.pav>*{display:block;width:72px;height:72px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px rgba(184,149,74,.7),0 0 0 4px rgba(193,18,31,.18)}.pav b{display:grid;font-size:32px}
+#pb.in b{display:grid;place-items:center;background:#1a1012;color:var(--gold2);font:700 13px 'Cinzel',serif}
 @media(hover:hover){#pb.in:hover img,#pb.in:hover b{box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(193,18,31,.6)}}
 
 /* ===== Cinematic scroll layer (js/kyubi-cinema.js): every value follows the scroll position, both directions ===== */

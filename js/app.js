@@ -11,8 +11,8 @@ newP:"Fresh from the workshop.",galP:"Each piece is designed and printed with in
 aboutP1:"KYUBI ART is an art brand for 3D design and printing, created by designer Mahmoud Badarneh.",
 aboutP2:"“Kyubi” comes from the nine-tailed fox of Japanese folklore: a symbol of mystery, power and wisdom. That spirit lives in every piece, with fine detail and the feel of Japanese tattoo art.",
 conP:"For orders and questions, message us directly.",empty:"Products will appear here soon.",ask:"Ask for price",order:"Order via WhatsApp",nw:"NEW",pr:"Price"}};
-Object.assign(T.ar,{nOff:"العروض",offE:"SPECIAL OFFERS",offP:"أعمال أصلية بسعر مخفّض لوقت محدود.",offAll:"شاهد كل العروض",offN:"لا توجد عروض الآن. تابعنا لتعرف العرض القادم.",ofTag:"خصم",ofEnds:"ينتهي خلال",ofNow:"السعر الآن",ofWas:"بدلاً من",ofMsg:"السعر بعد الخصم: {n} بدلاً من {o}"});
-Object.assign(T.en,{nOff:"Offers",offE:"عروض خاصة",offP:"Original works at a lower price, for a limited time.",offAll:"See all offers",offN:"No offers right now. Follow us for the next one.",ofTag:"Off",ofEnds:"Ends in",ofNow:"Price now",ofWas:"was",ofMsg:"Offer price: {n} instead of {o}"});
+Object.assign(T.ar,{nOff:"العروض",offE:"SPECIAL OFFERS",offP:"أعمال أصلية بسعر مخفّض لوقت محدود.",offAll:"شاهد كل العروض",offN:"لا توجد عروض الآن. تابعنا لتعرف العرض القادم.",ofTag:"خصم",ofSave:"وفّر",ofEnds:"ينتهي خلال",ofNow:"السعر الآن",ofWas:"بدلاً من",ofMsg:"السعر بعد الخصم: {n} بدلاً من {o}"});
+Object.assign(T.en,{nOff:"Offers",offE:"عروض خاصة",offP:"Original works at a lower price, for a limited time.",offAll:"See all offers",offN:"No offers right now. Follow us for the next one.",ofTag:"Off",ofSave:"Save",ofEnds:"Ends in",ofNow:"Price now",ofWas:"was",ofMsg:"Offer price: {n} instead of {o}"});
 Object.assign(T.ar,{share:"مشاركة",all:"الكل",back:"المعرض",nf:"العمل غير موجود.",cat:"التصنيف"});
 Object.assign(T.en,{share:"Share",all:"All",back:"Gallery",nf:"Item not found.",cat:"Category"});
 const DEF=[['3d','الطباعة ثلاثية الأبعاد','3D Printing'],['art','الرسم والفنون','Art & Drawing'],['design','التصاميم الإبداعية','Creative Designs'],['custom','منتجات حسب الطلب','Custom Products']];let C=DEF;const catsOf=s=>s.cats&&s.cats.length?s.cats.map(c=>[c.id,c.na,c.ne]):DEF;
@@ -20,7 +20,7 @@ const noTags=o=>Object.fromEntries(Object.entries(o&&typeof o=='object'?o:{}).ma
 let lang='ar';try{lang=localStorage.getItem('kyubi_lang')||'ar'}catch(e){}
 let S={wa:'',ig:'',cur:'$',logo:''},I=[],cat='all',isA=false,imgs=[],db=null;
 const L=(a,b)=>lang=='ar'?(a||b||''):(b||a||''),nm=p=>L(p.na,p.ne),ds=p=>L(p.da,p.de),cl=k=>{const c=C.find(x=>x[0]==k);return c?(lang=='ar'?c[1]:c[2]):''};
-const pr=p=>KOffer.price(p)||(p.price?`${esc(p.price)} ${esc(S.cur)}`:T[lang].ask),prc=p=>`<div class="price${KOffer.on(p)?' sale':p.price?'':' ask'}">${pr(p)}</div>${KOffer.ends(p)}`,wl=()=>(S.wa||'').replace(/\D/g,'');
+const pr=p=>KOffer.price(p)||(p.price?KOffer.amt(p.price+' '+S.cur):T[lang].ask),prc=p=>`<div class="price${KOffer.on(p)?' sale':p.price?'':' ask'}">${pr(p)}</div>${KOffer.ends(p)}`,wl=()=>(S.wa||'').replace(/\D/g,'');
 /* New arrivals: automatic. pub = when a work first became public (set once by publish); older works have no pub, their creation time is used.
    A work is new for 30 days; a pinned one (pin) stays in the section after that. Hidden works and drafts never count. */
 const DAY=864e5,NEWD=30,when=p=>p.pub||p.ord||0,fresh=p=>when(p)>1e12&&Date.now()-when(p)<NEWD*DAY,arrivals=()=>vis().filter(p=>p.show!==false&&(p.pin||p.latest!==false&&fresh(p))),newTag=p=>fresh(p)||p.pin&&p.isNew?`<span class="tag">${T[lang].nw}</span>`:'';

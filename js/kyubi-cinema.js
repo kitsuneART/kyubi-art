@@ -26,6 +26,7 @@ const cv=box.querySelector('canvas'),cx=cv.getContext('2d');
 /* ---------- scenes: how the light falls and how dense the fog is in each section (x mirrors in RTL) ---------- */
 const SC={
   top:    {lx:.5, ly:.42,li:1,  fog:.75},
+  aotm:   {lx:.5, ly:.3, li:.5, fog:.4},
   new:    {lx:.82,ly:.35,li:.55,fog:.45},
   offers: {lx:.3, ly:.4, li:.7, fog:.5},
   cats:   {lx:.2, ly:.45,li:.6, fog:.55},
@@ -37,7 +38,7 @@ const KEYS=['lx','ly','li','fog'];
 const cur={lx:.5,ly:.42,li:1,fog:.75};let tgt={...cur},sceneIx=0;
 
 let W=0,H=0,DPR=1,mobile=false,sy=scrollY,sv=0,svs=0,t=0,last=0,raf=0,dirty=true,sparks=[],seen=new Set();
-const secs=()=>['top','new','offers','cats','about','contact'].map(id=>D.getElementById(id)).filter(e=>e&&e.offsetParent!==null);
+const secs=()=>['top','aotm','new','offers','cats','about','contact'].map(id=>D.getElementById(id)).filter(e=>e&&e.offsetParent!==null);
 
 /* scene blend from the scroll position: hold a scene, then cross-fade into the next one near its end */
 function scene(){
@@ -66,7 +67,7 @@ function images(){seen.forEach(c=>{const r=c.getBoundingClientRect();const v=cla
 function split(h){
   const tx=h.textContent;if(h.dataset.kw===tx&&h.querySelector('.kw'))return;
   // Latin words stay together in Arabic, otherwise their order would flip
-  const w=(R.dir==='rtl'?tx.replace(/([A-Za-z])\s+(?=[A-Za-z])/g,'$1\u00a0'):tx).split(/([ \t\n]+)/);h.textContent='';let n=0;
+  const w=(R.dir==='rtl'&&h.dir!=='ltr'?tx.replace(/([A-Za-z])\s+(?=[A-Za-z])/g,'$1\u00a0'):tx).split(/([ \t\n]+)/);h.textContent='';let n=0;
   w.forEach(p=>{if(!p)return;if(/^[ \t\n]+$/.test(p)){h.append(p);return}const o=D.createElement('span'),i=D.createElement('span');o.className='kw';i.textContent=p;o.style.setProperty('--i',n++);o.append(i);h.append(o)});
   h.dataset.kw=h.textContent;h.classList.add('kx');
 }

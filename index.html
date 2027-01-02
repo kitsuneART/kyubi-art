@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/share.css">
 <link rel="stylesheet" href="css/offers.css">
+<link rel="stylesheet" href="css/month.css">
 <link rel="stylesheet" href="css/alerts.css">
 <link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/motion.css">
@@ -37,6 +38,7 @@
 <link rel="preload" as="script" href="js/claude-shim.js">
 <link rel="preload" as="script" href="js/kyubi-sound.js">
 <link rel="preload" as="script" href="js/kyubi-offers.js">
+<link rel="preload" as="script" href="js/kyubi-month.js">
 <link rel="preload" as="script" href="js/kyubi-alerts.js">
 <link rel="preload" as="script" href="js/app.js">
 <link rel="preload" as="script" href="js/kyubi-share.js">
@@ -90,6 +92,7 @@ if(!still)requestAnimationFrame(f);else set();
 <div class="cta"><a class="btn r" href="#gallery" data-t="viewG"></a></div><div class="soc" id="hsoc"></div>
 </div></div>
 
+<section id="aotm" style="display:none"><div class="wrap"><div class="amh"><p class="ame" lang="ar">عمل الشهر</p><h2 lang="en" dir="ltr">ARTWORK OF THE MONTH</h2></div><div class="amc" id="amo"></div></div></section>
 <section id="new"><div class="wrap"><p class="nwe" data-t="newE"></p><h2 data-t="nNew"></h2><p class="lead" data-t="newP"></p><div class="grid" id="newGrid"></div><div class="nwa"><a class="btn r" href="#arrivals" data-t="newAll"></a></div></div></section>
 <section id="offers" style="display:none"><div class="wrap"><p class="nwe" data-t="offE"></p><h2 data-t="nOff"></h2><p class="lead" data-t="offP"></p><div class="grid gg" id="offGrid"></div><div class="nwa" id="offMore"><a class="btn r" href="#deals" data-t="offAll"></a></div></div></section>
 <section id="cats"><div class="wrap"><h2 data-t="nCats"></h2><p class="lead" data-t="catP"></p><div class="grid" id="catTiles"></div><div class="nwa"><a class="btn r" href="#gallery" data-t="viewG"></a></div></div></section>
@@ -149,6 +152,7 @@ if(!still)requestAnimationFrame(f);else set();
 <script src="js/claude-shim.js"></script>
 <script src="js/kyubi-sound.js"></script>
 <script src="js/kyubi-offers.js"></script>
+<script src="js/kyubi-month.js"></script>
 <script src="js/kyubi-alerts.js"></script>
 <script src="js/app.js"></script>
 <script src="js/kyubi-share.js"></script>

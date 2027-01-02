@@ -40,6 +40,7 @@ const v=vis(),f=v.filter(p=>cat=='all'||p.cat==cat),n=v.filter(p=>p.isNew),em0=`
 $('catTiles').innerHTML=C.map(tile).join('');
 {const l=lat(),off=!l.length||(S.hid||[]).includes('new'),g=$('newGrid'),a=document.querySelector('.nav nav a[href="#new"]');g.className='grid n'+l.length;g.innerHTML=l.map((p,i)=>i&&!(i==1&&l.length==2)?card(p):spot(p)).join('');$('new').style.display=off?'none':'';if(a)a.style.display=off?'none':''}
 {const l=KOffer.list(),off=!l.length||(S.hid||[]).includes('offers'),a=document.querySelector('.nav nav a[href="#offers"]');$('offGrid').innerHTML=l.length==1?spot(l[0]):l.slice(0,6).map(card).join('');$('offMore').style.display=l.length>6?'':'none';$('offers').style.display=off?'none':'';if(a)a.style.display=off?'none':'';KOffer.arm()}
+KMonth.draw();
 /* the original logo file has a light copy with the same size and look */const lgo=S.logo==='img/logo.png'?'img/logo.webp':S.logo,hk=su(lgo)||'-';if($('herologo').dataset.k!==hk){$('herologo').dataset.k=hk;$('herologo').innerHTML=su(lgo)?`<h1 class="lgs${lgo==='img/logo.webp'?' lit':''}"><i class="lg-b"></i><span class="lg-m"><img class="logoimg" src="${su(lgo)}" alt="KYUBI ART · Mahmoud Badarneh"><i class="lg-l"></i></span><i class="lg-f"></i><i class="lg-f n"></i></h1>`:'<h1 class="logo">KYUBI <span>ART</span></h1>'}
 const iu=igU(S.ig);$('wa').href=wl()?'https://wa.me/'+wl():'#contact';$('ig').href=iu?'https://www.instagram.com/'+encodeURIComponent(iu)+'/':'#contact';
 $('wa').innerHTML=WAI+' WhatsApp';$('ig').innerHTML=IGI+' Instagram';
@@ -75,7 +76,7 @@ $('lang').onclick=()=>{lang=lang=='ar'?'en':'ar';try{localStorage.setItem('kyubi
 // admin
 const st=m=>{$('st').textContent=m};
 $('pcat').innerHTML=C.map(c=>`<option value="${esc(c[0])}">${esc(c[1])} / ${esc(c[2])}</option>`).join('');
-let stu=0;const studio=()=>{if(stu||!db)return;stu=1;const s=document.createElement('script');s.src='js/kyubi-studio.js';s.onerror=()=>{stu=0;s.remove()};document.head.append(s);const m=document.createElement('script');m.src='js/kyubi-mod.js';document.head.append(m);const n=document.createElement('script');n.src='js/kyubi-alerts-admin.js';document.head.append(n)}; // owner only: sounds, the reviews that wait, and who waits for a work
+let stu=0;const studio=()=>{if(stu||!db)return;stu=1;const s=document.createElement('script');s.src='js/kyubi-studio.js';s.onerror=()=>{stu=0;s.remove()};document.head.append(s);const m=document.createElement('script');m.src='js/kyubi-mod.js';document.head.append(m);const n=document.createElement('script');n.src='js/kyubi-alerts-admin.js';document.head.append(n);const o=document.createElement('script');o.src='js/kyubi-month-admin.js';document.head.append(o)}; // owner only: sounds, the reviews that wait, who waits for a work, and the artwork of the month
 function openA(){if(!isA)return;studio();GT=gcats().map(c=>({...c}));drawG();fillCats();$('admin').classList.add('on');$('sWa').value=DR.site.wa||'';$('sIg').value=DR.site.ig||'';$('sCur').value=DR.site.cur||'$';$('sLow').value=DR.site.low||3;const c=DR.site.col||{};$('cA').value=c.a||'#c1121f';$('cB').value=c.b||'#0a0a0a';$('cT').value=c.t||'#ededed';$('cC').value=c.c||'#161616';$('secs').innerHTML=SEC.map(s=>`<label><input type="checkbox" data-sec="${s[0]}" ${(DR.site.hid||[]).includes(s[0])?'':'checked'}>${s[1]}</label>`).join('');buildT()}
 $('adm').onclick=()=>{location.hash='admin'};$('ax').onclick=()=>{$('admin').classList.remove('on');history.replaceState(null,'',location.pathname)};
 const saveS=()=>saveDR('Saved to draft ✓');
@@ -153,7 +154,7 @@ if(fine&&!rm){hero.addEventListener('mousemove',e=>{const r=hero.getBoundingClie
    Two watchers, so a small scroll at the edge never repeats a movement: one shows, the other resets only what is more than half a screen away */
 let io=null,far=null;if(!rm&&'IntersectionObserver'in window){io=new IntersectionObserver(es=>{const n=new Map();es.forEach(en=>{const t=en.target;if(!en.isIntersecting||t.classList.contains('in'))return;const k=n.get(t.parentNode)||0;n.set(t.parentNode,k+1);t.style.transitionDelay=Math.min(k,4)*60+'ms';t.classList.add('in');setTimeout(()=>{t.style.transitionDelay=''},300)})},{threshold:.1,rootMargin:'0px 0px -4% 0px'});
 far=new IntersectionObserver(es=>es.forEach(en=>{const t=en.target;if(en.isIntersecting)return;t.style.setProperty('--ty',en.boundingClientRect.top<0?'-20px':'20px');t.classList.remove('in')}),{rootMargin:'50% 0px'})}
-const scan=()=>{if(!io)return;document.querySelectorAll('section h2,#prod h2,section .lead,.gsh,.card,.contact,.chips,.about>div,.pgm,.empty').forEach(e=>{if(e._rv)return;e._rv=1;e.classList.add('rv');io.observe(e);far.observe(e)})};
+const scan=()=>{if(!io)return;document.querySelectorAll('section h2,#prod h2,section .lead,section .ams,.gsh,.card,.contact,.chips,.about>div,.pgm,.empty').forEach(e=>{if(e._rv)return;e._rv=1;e.classList.add('rv');io.observe(e);far.observe(e)})};
 const _r=render;render=function(){_r();scan()};scan()})();
 const SD={wa:'',ig:'',cur:'$',logo:''};let DR={site:{},items:[]},LV=null,VS=[],hasDraft=false;
 const clone=o=>JSON.parse(JSON.stringify(o)),sj=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
@@ -276,7 +277,7 @@ render();
 const drawn=e=>{if(!window.KYUBI_DATA){window.KYUBI_DATA=e?'err':1;if(!I.length)route();document.dispatchEvent(new Event('kyubi:data'))}}; // the loading screen waits for this
 (async()=>{try{db=await claude.use('db');const u=await claude.use('user');U=u;if(u)ME=await u.me();isA=!!(u&&await u.canEdit());if(isA)$('adm').style.display='';
 if(ME.id){const pb=$('pb');pb.classList.add('in');pb.title=ME.name||'';const ini=()=>{const b=document.createElement('b');b.textContent=(ME.name||'?').trim().charAt(0).toUpperCase();pb.replaceChildren(b)};if(av(ME.avatarUrl)){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=ini;im.src=ME.avatarUrl;pb.replaceChildren(im)}else ini()}
-if(db){db.doc('pub/live').onSnapshot(s=>{if(!s.exists)return drawn();LV=s.data();const a={...SD,...(LV.site||{})},b=LV.items||[];if(BK){BK.S=a;BK.I=b}else{S=a;I=b}if(isA&&!hasDraft)DR={site:clone(LV.site||{}),items:clone(LV.items||[])};render();drawn();KAlert.live()},drawn);KAlert.start();
+if(db){KMonth.start();db.doc('pub/live').onSnapshot(s=>{if(!s.exists)return drawn();LV=s.data();const a={...SD,...(LV.site||{})},b=LV.items||[];if(BK){BK.S=a;BK.I=b}else{S=a;I=b}if(isA&&!hasDraft)DR={site:clone(LV.site||{}),items:clone(LV.items||[])};render();drawn();KAlert.live()},drawn);KAlert.start();
 db.doc('pub/sound').onSnapshot(s=>{sndDoc=s.exists?s.data():null;KSound.apply(sndDoc)},()=>{}); // Sound Studio: the owner's choice, for everyone
 db.collection('reviews').onSnapshot(q=>{RV={};q.docs.forEach(d=>RV[d.id]=cleanR((d.data()||{}).r));names();render();if(Object.keys(WT).length)waits()},()=>{});waits();
 db.doc('moderation/hidden').onSnapshot(s=>{HID=new Set((s.exists&&s.data().keys)||[]);render()},()=>{});
@@ -292,6 +293,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('error',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('pav'))e.target.style.visibility='hidden'},true);
 // owner only: download every document the site uses as one JSON file (backup)
 const bk=$('bkp');if(bk)bk.onclick=()=>{if(!isA)return;const d={kind:'kyubi-art-backup',at:new Date().toISOString(),docs:{}};
-if(LV)d.docs['pub/live']=LV;if(sndDoc)d.docs['pub/sound']=sndDoc;d.docs['draft/state']={site:DR.site,items:DR.items,at:Date.now()};VS.forEach(v=>d.docs['versions/v'+v.v]=v);
+if(LV)d.docs['pub/live']=LV;if(sndDoc)d.docs['pub/sound']=sndDoc;if(KMonth.raw)d.docs['pub/aotm']=KMonth.raw;d.docs['draft/state']={site:DR.site,items:DR.items,at:Date.now()};VS.forEach(v=>d.docs['versions/v'+v.v]=v);
 Object.keys(RV).forEach(u=>d.docs['reviews/'+u]={r:RV[u]});d.docs['moderation/hidden']={keys:[...HID]};Object.keys(PFA).forEach(u=>d.docs['profiles/'+u]=PFA[u]);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='kyubi-backup-'+d.at.slice(0,10)+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}}

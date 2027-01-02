@@ -5,7 +5,7 @@
    Loaded before js/app.js, which draws the cards. The form is part of the product form (admin, Items). */
 const KOffer=(()=>{'use strict';
 const D=document,E=id=>D.getElementById(id),r2=x=>Math.round(x*100)/100,t=k=>T[lang][k];
-let off=0,asked=false,timer=0,last='',keep=false;
+let off=0,asked=null,timer=0,last='',keep=false;
 const now=()=>Date.now()+off; // off: how wrong the visitor's clock is
 
 /* a plain number, also with Arabic digits or 1,200. Anything else ("from 50") is not a price that can be reduced */
@@ -37,7 +37,7 @@ const sign=()=>I.map(p=>{const o=on(p);return o?p.id+o.pc+'/'+o.n:''}).join();
 function tick(){D.querySelectorAll('[data-oft]').forEach(e=>{const x=left(e.dataset.oft-now());if(e.textContent!==x)e.textContent=x});if(sign()!==last){keep=true;try{render()}finally{keep=false}}}
 function arm(){last=sign();clearInterval(timer);timer=0;const w=I.concat(isA?DR.items:[]).some(p=>{const s=state(p);return s==='soon'||s==='on'&&+p.sale.to});if(!w)return;timer=setInterval(tick,1000);clock()}
 D.addEventListener('visibilitychange',()=>{if(!D.hidden&&timer)tick()});
-function clock(){if(asked||!/^http/.test(location.protocol))return;asked=true;fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date'))-Date.now();if(Math.abs(d)>9e4){off=d;tick()}}).catch(()=>{})}
+function clock(){return asked=asked||(/^http/.test(location.protocol)?fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const d=Date.parse(r.headers.get('date'))-Date.now();if(Math.abs(d)>9e4){off=d;tick()}}).catch(()=>{}):Promise.resolve())}
 
 /* ---------- admin: the discount part of the product form ---------- */
 const F={};['On','Box','Or','Pr','Pc','Fr','To','Msg','Del'].forEach(k=>F[k]=E('of'+k));
@@ -77,4 +77,4 @@ const btn=p=>/on|soon|bad/.test(state(p))?`<button class="btn sm" data-on="ofx" 
 window.ofx=async(id,b)=>{if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='تأكيد الإلغاء؟';return}
   const p=DR.items.find(x=>x.id===id);if(!p)return;delete p.sale;if(E('pid').value===id){F.On.checked=false;had=null;show()}await saveDR('أُلغي التخفيض في المسودة. اضغط «Publish / نشر» ليتوقف عند الزوار.')};
 
-return{on,state,calc,num,price,amt,badge,ends,list,worth,money,arm,row,btn,open,read,get keep(){return keep}}})();
+return{now,sync:clock,on,state,calc,num,price,amt,badge,ends,list,worth,money,arm,row,btn,open,read,get keep(){return keep}}})();
